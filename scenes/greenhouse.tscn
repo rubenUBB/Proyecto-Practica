@@ -1,0 +1,132 @@
+[gd_scene load_steps=14 format=4 uid="uid://s40t5uenohl3"]
+
+[ext_resource type="Texture2D" uid="uid://c3du60o07wfcl" path="res://assets/buildings/buildings.png" id="1_fc18y"]
+[ext_resource type="Texture2D" uid="uid://0gnsxl04p6ux" path="res://assets/things/flowerpot.png" id="2_a8eqe"]
+[ext_resource type="Texture2D" uid="uid://bo46nd8rdm4e2" path="res://assets/things/crops.png" id="3_xva60"]
+[ext_resource type="Texture2D" uid="uid://bxnwcn82igx0o" path="res://assets/things/arrow.png" id="4_a8eqe"]
+[ext_resource type="Script" uid="uid://dqqlsm8xufjto" path="res://scenes/camera.gd" id="4_xva60"]
+[ext_resource type="Texture2D" uid="uid://c74y8r8a8n2br" path="res://assets/things/disable.png" id="6_xhf4x"]
+[ext_resource type="Texture2D" uid="uid://dswm7khsq0swg" path="res://assets/things/back_button.png" id="7_5q2dv"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xhf4x"]
+texture = ExtResource("1_fc18y")
+8:23/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_5q2dv"]
+sources/1 = SubResource("TileSetAtlasSource_xhf4x")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vep7u"]
+texture = ExtResource("1_fc18y")
+9:20/0 = 0
+9:21/0 = 0
+9:22/0 = 0
+9:23/0 = 0
+10:23/0 = 0
+10:22/0 = 0
+10:21/0 = 0
+10:20/0 = 0
+7:22/0 = 0
+7:23/0 = 0
+7:21/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_udmw7"]
+sources/0 = SubResource("TileSetAtlasSource_vep7u")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xva60"]
+size = Vector2(30, 96)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vep7u"]
+size = Vector2(35, 18)
+
+[node name="greenhouse" type="Node2D"]
+
+[node name="tile layers" type="Node2D" parent="."]
+
+[node name="floor layer" type="TileMapLayer" parent="tile layers"]
+tile_map_data = PackedByteArray("AAAPAAoAAQAIABcAAAAOAAoAAQAIABcAAAANAAoAAQAIABcAAAAPAAsAAQAIABcAAAAOAAsAAQAIABcAAAANAAsAAQAIABcAAAAPAAwAAQAIABcAAAAOAAwAAQAIABcAAAANAAwAAQAIABcAAAAQAAsAAQAIABcAAAAQAAwAAQAIABcAAAAQAAoAAQAIABcAAAAQAA0AAQAIABcAAAAPAA0AAQAIABcAAAAOAA0AAQAIABcAAAARAAwAAQAIABcAAAARAA0AAQAIABcAAAARAAsAAQAIABcAAAASAAwAAQAIABcAAAASAA0AAQAIABcAAAATAAwAAQAIABcAAAATAA0AAQAIABcAAAAUAAwAAQAIABcAAAAUAA0AAQAIABcAAAAVAAwAAQAIABcAAAAVAA0AAQAIABcAAAAVAAsAAQAIABcAAAAWAAsAAQAIABcAAAAWAAwAAQAIABcAAAATAAoAAQAIABcAAAARAAoAAQAIABcAAAASAAsAAQAIABcAAAATAAsAAQAIABcAAAAUAAsAAQAIABcAAAAUAAoAAQAIABcAAAASAAoAAQAIABcAAAAVAAoAAQAIABcAAAAWAAoAAQAIABcAAAAXAAoAAQAIABcAAAAMAAoAAQAIABcAAAALAAoAAQAIABcAAAAMAAsAAQAIABcAAAALAAsAAQAIABcAAAAMAAwAAQAIABcAAAALAAwAAQAIABcAAAANAA0AAQAIABcAAAAMAA0AAQAIABcAAAAiAA0AAQAIABcAAAAiAAwAAQAIABcAAAAiAAsAAQAIABcAAAAiAAoAAQAIABcAAAAhAA0AAQAIABcAAAAhAAwAAQAIABcAAAAhAAsAAQAIABcAAAAhAAoAAQAIABcAAAAgAA0AAQAIABcAAAAgAAwAAQAIABcAAAAgAAsAAQAIABcAAAAgAAoAAQAIABcAAAAfAA0AAQAIABcAAAAfAAwAAQAIABcAAAAfAAsAAQAIABcAAAAfAAoAAQAIABcAAAAeAA0AAQAIABcAAAAeAAwAAQAIABcAAAAeAAsAAQAIABcAAAAeAAoAAQAIABcAAAAdAA0AAQAIABcAAAAdAAwAAQAIABcAAAAdAAsAAQAIABcAAAAdAAoAAQAIABcAAAAcAA0AAQAIABcAAAAcAAwAAQAIABcAAAAcAAsAAQAIABcAAAAcAAoAAQAIABcAAAAbAA0AAQAIABcAAAAbAAwAAQAIABcAAAAbAAsAAQAIABcAAAAbAAoAAQAIABcAAAAaAA0AAQAIABcAAAAaAAwAAQAIABcAAAAaAAsAAQAIABcAAAAaAAoAAQAIABcAAAAZAA0AAQAIABcAAAAZAAwAAQAIABcAAAAZAAsAAQAIABcAAAAZAAoAAQAIABcAAAAYAA0AAQAIABcAAAAYAAwAAQAIABcAAAAYAAsAAQAIABcAAAAYAAoAAQAIABcAAAAXAA0AAQAIABcAAAAXAAwAAQAIABcAAAAXAAsAAQAIABcAAAAWAA0AAQAIABcAAAALAA0AAQAIABcAAAAKAA0AAQAIABcAAAAKAAwAAQAIABcAAAAKAAsAAQAIABcAAAAKAAoAAQAIABcAAAAJAA0AAQAIABcAAAAJAAwAAQAIABcAAAAJAAsAAQAIABcAAAAJAAoAAQAIABcAAAAIAA0AAQAIABcAAAAIAAwAAQAIABcAAAAIAAsAAQAIABcAAAAIAAoAAQAIABcAAAAHAA0AAQAIABcAAAAHAAwAAQAIABcAAAAHAAsAAQAIABcAAAAHAAoAAQAIABcAAAAGAA0AAQAIABcAAAAGAAwAAQAIABcAAAAGAAsAAQAIABcAAAAGAAoAAQAIABcAAAAFAA0AAQAIABcAAAAFAAwAAQAIABcAAAAFAAsAAQAIABcAAAAFAAoAAQAIABcAAAA=")
+tile_set = SubResource("TileSet_5q2dv")
+
+[node name="wall layer" type="TileMapLayer" parent="tile layers"]
+tile_map_data = PackedByteArray("AAAFAAgAAAAHABUAAAAFAAkAAAAHABYAAAAGAAgAAAAHABUAAAAGAAkAAAAHABYAAAAHAAgAAAAHABUAAAAHAAkAAAAHABYAAAAIAAgAAAAHABUAAAAIAAkAAAAHABYAAAAJAAgAAAAHABUAAAAJAAkAAAAHABYAAAAKAAgAAAAHABUAAAAKAAkAAAAHABYAAAALAAgAAAAHABUAAAALAAkAAAAHABYAAAAMAAgAAAAHABUAAAAMAAkAAAAHABYAAAANAAgAAAAHABUAAAANAAkAAAAHABYAAAAOAAgAAAAHABUAAAAOAAkAAAAHABYAAAAPAAgAAAAHABUAAAAPAAkAAAAHABYAAAAQAAgAAAAHABUAAAAQAAkAAAAHABYAAAARAAgAAAAHABUAAAARAAkAAAAHABYAAAASAAgAAAAHABUAAAASAAkAAAAHABYAAAATAAgAAAAHABUAAAATAAkAAAAHABYAAAAUAAgAAAAHABUAAAAUAAkAAAAHABYAAAAVAAgAAAAHABUAAAAVAAkAAAAHABYAAAAWAAgAAAAHABUAAAAWAAkAAAAHABYAAAAXAAgAAAAHABUAAAAXAAkAAAAHABYAAAAYAAgAAAAHABUAAAAYAAkAAAAHABYAAAAZAAgAAAAHABUAAAAZAAkAAAAHABYAAAAaAAgAAAAHABUAAAAaAAkAAAAHABYAAAAbAAgAAAAHABUAAAAbAAkAAAAHABYAAAAcAAgAAAAHABUAAAAcAAkAAAAHABYAAAAdAAgAAAAHABUAAAAdAAkAAAAHABYAAAAeAAgAAAAHABUAAAAeAAkAAAAHABYAAAAfAAgAAAAHABUAAAAfAAkAAAAHABYAAAAgAAgAAAAHABUAAAAgAAkAAAAHABYAAAAhAAgAAAAHABUAAAAhAAkAAAAHABYAAAAiAAgAAAAHABUAAAAiAAkAAAAHABYAAAA=")
+tile_set = SubResource("TileSet_udmw7")
+
+[node name="flowerpot" type="Node2D" parent="."]
+position = Vector2(536, 166)
+
+[node name="Sprite2D" type="Sprite2D" parent="flowerpot"]
+texture = ExtResource("2_a8eqe")
+region_enabled = true
+region_rect = Rect2(0, 12, 16, 20)
+
+[node name="crop" type="Node2D" parent="flowerpot"]
+position = Vector2(0, -10)
+
+[node name="Sprite2D" type="Sprite2D" parent="flowerpot/crop"]
+texture = ExtResource("3_xva60")
+hframes = 6
+vframes = 11
+frame = 29
+
+[node name="camera" type="Camera2D" parent="."]
+position = Vector2(450, 176)
+zoom = Vector2(2.5, 2.5)
+limit_right = 578
+script = ExtResource("4_xva60")
+arrow_texture = ExtResource("4_a8eqe")
+disable_texture = ExtResource("6_xhf4x")
+
+[node name="areas" type="Node2D" parent="camera"]
+
+[node name="left area" type="Area2D" parent="camera/areas"]
+position = Vector2(-113, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="camera/areas/left area"]
+shape = SubResource("RectangleShape2D_xva60")
+
+[node name="Sprite2D" type="Sprite2D" parent="camera/areas/left area"]
+texture = ExtResource("4_a8eqe")
+flip_h = true
+
+[node name="right area" type="Area2D" parent="camera/areas"]
+position = Vector2(113, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="camera/areas/right area"]
+shape = SubResource("RectangleShape2D_xva60")
+
+[node name="Sprite2D" type="Sprite2D" parent="camera/areas/right area"]
+texture = ExtResource("4_a8eqe")
+
+[node name="back button area" type="Area2D" parent="camera/areas"]
+position = Vector2(108, -61)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="camera/areas/back button area"]
+position = Vector2(0.5, 0)
+shape = SubResource("RectangleShape2D_vep7u")
+
+[node name="Sprite2D" type="Sprite2D" parent="camera/areas/back button area"]
+position = Vector2(1, 0)
+texture = ExtResource("7_5q2dv")
+
+[node name="flowerpot2" type="Node2D" parent="."]
+position = Vector2(520, 166)
+
+[node name="Sprite2D" type="Sprite2D" parent="flowerpot2"]
+texture = ExtResource("2_a8eqe")
+region_enabled = true
+region_rect = Rect2(0, 12, 16, 20)
+
+[node name="crop" type="Node2D" parent="flowerpot2"]
+position = Vector2(0, -10)
+
+[node name="Sprite2D" type="Sprite2D" parent="flowerpot2/crop"]
+texture = ExtResource("3_xva60")
+hframes = 6
+vframes = 11
+frame = 30
+
+[connection signal="mouse_entered" from="camera/areas/left area" to="camera" method="_on_left_area_mouse_entered"]
+[connection signal="mouse_exited" from="camera/areas/left area" to="camera" method="_on_left_area_mouse_exited"]
+[connection signal="mouse_entered" from="camera/areas/right area" to="camera" method="_on_right_area_mouse_entered"]
+[connection signal="mouse_exited" from="camera/areas/right area" to="camera" method="_on_right_area_mouse_exited"]
+[connection signal="mouse_entered" from="camera/areas/back button area" to="camera" method="_on_back_button_area_mouse_entered"]
+[connection signal="mouse_exited" from="camera/areas/back button area" to="camera" method="_on_back_button_area_mouse_exited"]
