@@ -82,6 +82,7 @@ position = Vector2(-113, 0)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="camera/areas/left area"]
 shape = SubResource("RectangleShape2D_xva60")
+debug_color = Color(0.34901962, 0.61960787, 0, 0.41960785)
 
 [node name="Sprite2D" type="Sprite2D" parent="camera/areas/left area"]
 texture = ExtResource("4_a8eqe")
@@ -92,6 +93,7 @@ position = Vector2(113, 0)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="camera/areas/right area"]
 shape = SubResource("RectangleShape2D_xva60")
+debug_color = Color(0.34901962, 0.61960787, 0, 0.41960785)
 
 [node name="Sprite2D" type="Sprite2D" parent="camera/areas/right area"]
 texture = ExtResource("4_a8eqe")
@@ -102,6 +104,7 @@ position = Vector2(108, -61)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="camera/areas/back button area"]
 position = Vector2(0.5, 0)
 shape = SubResource("RectangleShape2D_vep7u")
+debug_color = Color(0.34901962, 0.61960787, 0, 0.41960785)
 
 [node name="Sprite2D" type="Sprite2D" parent="camera/areas/back button area"]
 position = Vector2(1, 0)
