@@ -1,7 +1,9 @@
-[gd_scene load_steps=12 format=4 uid="uid://cmahnpxfvard6"]
+[gd_scene load_steps=14 format=4 uid="uid://cmahnpxfvard6"]
 
+[ext_resource type="Script" uid="uid://8gng5yqk0dl" path="res://scenes/world.gd" id="1_71j4m"]
 [ext_resource type="Texture2D" uid="uid://c3du60o07wfcl" path="res://assets/buildings/buildings.png" id="1_rwgxs"]
 [ext_resource type="Texture2D" uid="uid://bssi0ecur8epg" path="res://assets/tiles/tiles.png" id="2_4wyf3"]
+[ext_resource type="PackedScene" uid="uid://c61gmsuc3vhvq" path="res://scenes/robot.tscn" id="2_71j4m"]
 [ext_resource type="Script" uid="uid://du0uwsv4aemdi" path="res://scenes/greenhouse.gd" id="2_k0juu"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rwgxs"]
@@ -575,6 +577,7 @@ size = Vector2(112, 76)
 size = Vector2(112, 76)
 
 [node name="world" type="Node2D"]
+script = ExtResource("1_71j4m")
 
 [node name="tile layers" type="Node2D" parent="."]
 
@@ -622,6 +625,9 @@ shape = SubResource("RectangleShape2D_rwgxs")
 texture = ExtResource("1_rwgxs")
 region_enabled = true
 region_rect = Rect2(384, 324, 112, 76)
+
+[node name="robot" parent="." instance=ExtResource("2_71j4m")]
+position = Vector2(327, 200)
 
 [connection signal="mouse_entered" from="greenhouse/click area" to="greenhouse" method="_on_click_area_mouse_entered"]
 [connection signal="mouse_exited" from="greenhouse/click area" to="greenhouse" method="_on_click_area_mouse_exited"]
