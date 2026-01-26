@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3 uid="uid://c61gmsuc3vhvq"]
+
+[ext_resource type="Texture2D" uid="uid://rivb17yp6tty" path="res://assets/robot/robot_test.png" id="1_br0rw"]
+
+[node name="robot" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_br0rw")
+hframes = 4
+vframes = 4
