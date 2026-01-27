@@ -11,7 +11,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("left_click"):
 		var robot_pos = robot.position
-		var door_pos = Vector2(488, 168)
+		var door_pos = Vector2(488, 160)
 		
 		RobotManager.start_move_job(robot_pos, door_pos, "world")
 		

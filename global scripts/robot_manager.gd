@@ -17,11 +17,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if is_moving:
-		# 1. CALCULATE PROGRESS (The Brain)
-		# We add to progress based on time
 		current_progress += delta * move_speed
 		
-		# 2. CHECK COMPLETION
 		if current_progress >= 1.0:
 			finish_job()
 
