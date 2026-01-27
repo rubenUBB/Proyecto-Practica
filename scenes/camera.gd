@@ -5,8 +5,8 @@ extends Camera2D
 @onready var left_sprite = left_area.find_child("Sprite2D")
 @onready var right_sprite = right_area.find_child("Sprite2D")
 
-@export var arrow_texture:Texture2D
-@export var disable_texture:Texture2D
+@export var arrow_texture: Texture2D
+@export var disable_texture: Texture2D
 
 var left_fade_tween: Tween
 var right_fade_tween: Tween
@@ -14,11 +14,12 @@ var move_tween: Tween
 
 var fade_duration: float = 0.2
 var move_step: float = 40.0
-var left_limit: float = -10.0
-var right_limit: float = 450.0
+var left_limit: float = 200.0
+var right_limit: float = 470.0
 
 var left_mouse: bool = false
 var right_mouse: bool = false
+var back_mouse: bool = false
 
 func _ready() -> void:
 	left_sprite.modulate.a = 0.0
@@ -41,6 +42,10 @@ func _process(delta: float) -> void:
 	
 	if right_mouse and Input.is_action_just_pressed("left_click"):
 		smooth_move(move_step)
+		
+	if back_mouse and Input.is_action_just_pressed("left_click"):
+		RobotManager.current_scene = "world"
+		get_tree().change_scene_to_file("res://scenes/world.tscn")
 
 func smooth_move(amount: float) -> void:
 	var target_x = clamp(position.x + amount, left_limit, right_limit)
@@ -74,6 +79,8 @@ func _on_right_area_mouse_exited() -> void:
 
 
 func _on_back_button_area_mouse_entered() -> void:
+	back_mouse = true
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
 func _on_back_button_area_mouse_exited() -> void:
+	back_mouse = false
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
