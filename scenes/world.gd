@@ -10,9 +10,12 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("left_click"):
-		var robot_pos = robot.position
-		var door_pos = Vector2(488, 160)
+		var path: Array[Vector2] = [
+			Vector2(327, 200),
+			Vector2(488, 200),
+			Vector2(488, 160)
+		]
 		
-		RobotManager.start_move_job(robot_pos, door_pos, "world")
+		RobotManager.start_move_job(path, "world")
 		
 		robot.sync_with_manager()

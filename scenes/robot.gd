@@ -13,21 +13,18 @@ func _process(delta: float) -> void:
 
 func sync_with_manager():
 	if RobotManager.current_scene == current_scene:
-		var global_start = RobotManager.current_start_point
-		var global_end = RobotManager.current_end_point
-		var local_start = to_local(global_start)
-		var local_end = to_local(global_end)
-		var local_corner = Vector2(local_end.x, local_start.y)
-		
+		# 1. Clear old line
 		curve.clear_points()
-		curve.add_point(local_start)
 		
-		if local_start.x != local_end.x and local_start.y != local_end.y:
-			curve.add_point(local_corner)
-		
-		curve.add_point(local_end)
-		
-		# 4. Set initial position
+		# 2. Loop through ALL points in the Manager's list
+		for global_point in RobotManager.current_path:
+			# Convert Global -> Local
+			var local_point = to_local(global_point)
+			
+			# Add to the curve
+			curve.add_point(local_point)
+			
+		# 3. Set position
 		path_follow.progress_ratio = RobotManager.current_progress
 		visible = true
 	else:
