@@ -5,11 +5,17 @@ extends Path2D
 @export var current_scene: String = "world"
 
 func _ready() -> void:
+	GameManager.robot = self
+	
 	sync_with_manager()
 
 func _process(delta: float) -> void:
 	if RobotManager.is_moving and RobotManager.current_scene == current_scene:
 		path_follow.progress_ratio = RobotManager.current_progress
+
+func _exit_tree() -> void:
+	if GameManager.robot == self:
+		GameManager.robot = null
 
 func sync_with_manager():
 	if RobotManager.current_scene == current_scene:

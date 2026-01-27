@@ -627,7 +627,7 @@ region_enabled = true
 region_rect = Rect2(384, 324, 112, 76)
 
 [node name="robot" parent="." instance=ExtResource("2_71j4m")]
-position = Vector2(327, 200)
+position = Vector2(328, 200)
 
 [connection signal="mouse_entered" from="greenhouse/click area" to="greenhouse" method="_on_click_area_mouse_entered"]
 [connection signal="mouse_exited" from="greenhouse/click area" to="greenhouse" method="_on_click_area_mouse_exited"]
