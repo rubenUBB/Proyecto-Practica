@@ -1,11 +1,7 @@
 extends Node
 
-<<<<<<< HEAD
-var robot: Path2D = null
 var plants: Array = []
 
-=======
->>>>>>> eb79c4f1d050c0b610f7b81619d7034989757560
 var start_to_gh_right: Array[Vector2] = [
 	Vector2(328, 336),
 	Vector2(328, 200),
@@ -22,15 +18,8 @@ var gh_right_to_gh_left: Array[Vector2] = [
 func _ready() -> void:
 	pass
 
-<<<<<<< HEAD
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("left_click") and robot != null:
-		RobotManager.start_move_job(gh_right_to_gh_left, "world")
-		
-		robot.sync_with_manager()
-=======
-func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("left_click"):
+	if event.is_action_pressed("left_click"):
 		test()
 
 func test():
@@ -63,4 +52,3 @@ func _on_plant_timer_timeout(plant_id):
 	
 	# --- STEP 5: Go Home ---
 	#RobotManager.queue_move(path_gh_B_to_base, "world")
->>>>>>> eb79c4f1d050c0b610f7b81619d7034989757560
