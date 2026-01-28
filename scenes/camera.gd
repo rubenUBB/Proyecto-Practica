@@ -25,7 +25,7 @@ func _ready() -> void:
 	left_sprite.modulate.a = 0.0
 	right_sprite.modulate.a = 0.0
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if position.x == left_limit:
 		left_sprite.texture = disable_texture
 	else:
@@ -35,17 +35,16 @@ func _process(delta: float) -> void:
 		right_sprite.texture = disable_texture
 	else:
 		right_sprite.texture = arrow_texture
-	
-	
-	if left_mouse and Input.is_action_just_pressed("left_click"):
-		smooth_move(-move_step)
-	
-	if right_mouse and Input.is_action_just_pressed("left_click"):
-		smooth_move(move_step)
-		
-	if back_mouse and Input.is_action_just_pressed("left_click"):
-		RobotManager.current_scene = "world"
-		get_tree().change_scene_to_file("res://scenes/world.tscn")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("left_click"):
+		if left_mouse:
+			smooth_move(-move_step)
+		elif right_mouse:
+			smooth_move(move_step)
+		elif back_mouse:
+			RobotManager.current_scene = "world"
+			get_tree().change_scene_to_file("res://scenes/world.tscn")
 
 func smooth_move(amount: float) -> void:
 	var target_x = clamp(position.x + amount, left_limit, right_limit)

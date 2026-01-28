@@ -1,0 +1,60 @@
+[gd_scene load_steps=2 format=3 uid="uid://dp6m5p6j6w3y7"]
+
+[ext_resource type="Script" path="res://scenes/plant_entry_row.gd" id="1_r4x5t"]
+
+[node name="PlantEntryRow" type="VBoxContainer"]
+offset_right = 510.0
+offset_bottom = 26.0
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("1_r4x5t")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="OptionButton" type="OptionButton" parent="HBoxContainer"]
+custom_minimum_size = Vector2(70, 20)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+
+[node name="LabelCantidad" type="Label" parent="HBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Cantidad:"
+
+[node name="QuantityInput" type="LineEdit" parent="HBoxContainer"]
+custom_minimum_size = Vector2(35, 20)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+placeholder_text = "0"
+alignment = 1
+
+[node name="LabelTiempo" type="Label" parent="HBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Tiempo traslado:"
+
+[node name="TimeInput" type="LineEdit" parent="HBoxContainer"]
+custom_minimum_size = Vector2(35, 20)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+placeholder_text = "0"
+alignment = 1
+
+[node name="Spacer" type="Control" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DeleteButton" type="Button" parent="HBoxContainer"]
+custom_minimum_size = Vector2(22, 20)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
+theme_override_font_sizes/font_size = 11
+text = "X"
+
+[node name="HSeparator" type="HSeparator" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[connection signal="pressed" from="HBoxContainer/DeleteButton" to="." method="_on_delete_button_pressed"]
