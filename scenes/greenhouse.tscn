@@ -124,7 +124,7 @@ position = Vector2(0, -10)
 texture = ExtResource("3_xva60")
 hframes = 6
 vframes = 11
-frame = 30
+frame = 17
 
 [connection signal="mouse_entered" from="camera/areas/left area" to="camera" method="_on_left_area_mouse_entered"]
 [connection signal="mouse_exited" from="camera/areas/left area" to="camera" method="_on_left_area_mouse_exited"]
