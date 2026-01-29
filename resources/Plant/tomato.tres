@@ -1,7 +1,10 @@
-[gd_resource type="Resource" script_class="Plant" load_steps=2 format=3 uid="uid://de1g4f5q1smk3"]
+[gd_resource type="Resource" script_class="Plant" load_steps=3 format=3 uid="uid://de1g4f5q1smk3"]
 
+[ext_resource type="Texture2D" uid="uid://ce4urare34xsn" path="res://assets/items/tile001.png" id="1_3coca"]
 [ext_resource type="Script" uid="uid://dhb4tekq4ddju" path="res://resources/Plant/Plant.gd" id="1_5dkqy"]
 
 [resource]
 script = ExtResource("1_5dkqy")
+plant_name = "Tomate"
+plant_icon = ExtResource("1_3coca")
 metadata/_custom_type_script = "uid://dhb4tekq4ddju"
