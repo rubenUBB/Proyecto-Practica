@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="Plant" load_steps=2 format=3 uid="uid://de1g4f5q1smk3"]
+
+[ext_resource type="Script" uid="uid://dhb4tekq4ddju" path="res://resources/Plant/Plant.gd" id="1_5dkqy"]
+
+[resource]
+script = ExtResource("1_5dkqy")
+metadata/_custom_type_script = "uid://dhb4tekq4ddju"

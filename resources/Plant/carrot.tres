@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Plant" load_steps=2 format=3 uid="uid://c727b7uf0wf6t"]
+
+[ext_resource type="Script" uid="uid://dhb4tekq4ddju" path="res://resources/Plant/Plant.gd" id="1_fyess"]
+
+[resource]
+script = ExtResource("1_fyess")
+plant_name = "Zanahoria"
+metadata/_custom_type_script = "uid://dhb4tekq4ddju"
