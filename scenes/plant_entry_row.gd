@@ -55,9 +55,14 @@ func _on_delete_button_pressed() -> void:
 	queue_free()
 
 # Data accessors for later use
-func get_data() -> Dictionary:
-	return {
-		"type": option_button.get_item_text(option_button.selected),
-		"quantity": int(quantity_input.text),
-		"travel_time": int(time_input.text)
-	}
+func get_data() -> PlantBatch:
+	var batch = PlantBatch.new()
+	var plant_path = option_button.get_item_metadata(option_button.selected)
+	
+	if plant_path:
+		batch.plant_info = load(plant_path)
+	
+	batch.batch_amount = int(quantity_input.text)
+	batch.batch_time = int(time_input.text)
+	
+	return batch

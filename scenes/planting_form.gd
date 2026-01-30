@@ -23,11 +23,24 @@ func _on_close_button_pressed() -> void:
 	close_form()
 
 func _on_aceptar_button_pressed() -> void:
-	# For now, just close as requested
-	# In the future, we would process rows:
-	# for row in row_container.get_children(): 
-	#    var data = row.get_data()
-	#    GameManager.plants.append(data)
+	# Cargar el recurso del invernadero izquierdo
+	var gh_path = "res://resources/Greenhouse/gh_left.tres"
+	var greenhouse = load(gh_path) as Greenhouse
+	
+	if greenhouse:
+		# Recolectar datos de cada fila y añadirlos a los existentes
+		for row in row_container.get_children():
+			if row.has_method("get_data"):
+				var batch = row.get_data()
+				greenhouse.plant_batches.append(batch)
+		
+		# Guardar los cambios de forma persistente
+		var error = ResourceSaver.save(greenhouse, gh_path)
+		if error == OK:
+			print("Datos añadidos y guardados exitosamente en: ", gh_path)
+		else:
+			print("Error al guardar el recurso: ", error)
+			
 	close_form()
 
 func close_form() -> void:
