@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Greenhouse" load_steps=3 format=3 uid="uid://behp2lix4i0gs"]
+
+[ext_resource type="Script" uid="uid://bauctt6cw6n7a" path="res://resources/PlantBatch/PlantBatch.gd" id="1_q0vwc"]
+[ext_resource type="Script" uid="uid://tj2ugcwhfn8c" path="res://resources/Greenhouse/Greenhouse.gd" id="2_2au7m"]
+
+[resource]
+script = ExtResource("2_2au7m")
+metadata/_custom_type_script = "uid://tj2ugcwhfn8c"
