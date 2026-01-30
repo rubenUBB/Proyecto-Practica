@@ -47,3 +47,9 @@ Refinamiento visual y técnico del interfaz de plantado
 
 - Implementar iconos de recursos en el selector de plantas del formulario
 - Eliminar indicadores de selección (puntos de radio) en el menú desplegable de plantas
+
+## Commit N°16
+Implementacion de sistema de alacenamiento de los datos
+
+- Impletar Resource de PlantBatch, para almacenar tipo de planta, cantidad y tiempo
+- Modificar el Resource de Greenhouse para que almacene el nuevo PlantBatch
