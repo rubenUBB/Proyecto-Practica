@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://c6y7n7u2b1u4k"]
+[gd_scene load_steps=3 format=3 uid="uid://qljyewlpwxba"]
 
-[ext_resource type="Script" uid="uid://cmepgujnl2gva" path="res://scenes/planting_form.gd" id="1_v4m4t"]
+[ext_resource type="Script" path="res://scenes/planting_form.gd" id="1_v4m4t"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
 bg_color = Color(0.15, 0.15, 0.15, 1)

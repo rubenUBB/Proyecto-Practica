@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://dp6m5p6j6w3y7"]
+[gd_scene load_steps=2 format=3 uid="uid://cgvm3216exr74"]
 
-[ext_resource type="Script" uid="uid://ch6oyebvnanqa" path="res://scenes/plant_entry_row.gd" id="1_r4x5t"]
+[ext_resource type="Script" path="res://scenes/plant_entry_row.gd" id="1_r4x5t"]
 
 [node name="PlantEntryRow" type="VBoxContainer"]
 offset_right = 510.0
