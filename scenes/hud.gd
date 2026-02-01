@@ -17,5 +17,22 @@ func show_inventory() -> void:
 	buttons_container.hide()
 	inv.tree_exited.connect(_on_menu_closed)
 
+func _on_reset_button_pressed() -> void:
+	_clear_gh("res://resources/Greenhouse/gh_left.tres")
+	_clear_gh("res://resources/Greenhouse/gh_right.tres")
+	print("Progreso reiniciado: Invernaderos vaciados.")
+	
+	# Optional: If the inventory is open, we might want to refresh it or close it.
+	# For now, let's just emit a signal or reload the scene if needed.
+	# But since it's a simple reset, clearing resources is enough.
+	if has_node("InventoryView"):
+		get_node("InventoryView").load_data()
+
+func _clear_gh(path: String):
+	var gh = load(path) as Greenhouse
+	if gh:
+		gh.plant_batches.clear()
+		ResourceSaver.save(gh, path)
+
 func _on_menu_closed():
 	buttons_container.show()
