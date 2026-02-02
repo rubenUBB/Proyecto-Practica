@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3 uid="uid://wy2kwu50lab5"]
+
+[ext_resource type="Texture2D" uid="uid://0gnsxl04p6ux" path="res://assets/things/flowerpot.png" id="1_pot"]
+[ext_resource type="Texture2D" uid="uid://bo46nd8rdm4e2" path="res://assets/things/crops.png" id="2_crop"]
+[ext_resource type="Script" path="res://scenes/flowerpot.gd" id="3_script"]
+
+[node name="Flowerpot" type="Node2D"]
+script = ExtResource("3_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_pot")
+region_enabled = true
+region_rect = Rect2(0, 12, 16, 20)
+
+[node name="crop" type="Node2D" parent="."]
+position = Vector2(0, -10)
+
+[node name="Sprite2D" type="Sprite2D" parent="crop"]
+texture = ExtResource("2_crop")
+hframes = 6
+vframes = 11
+frame = 0

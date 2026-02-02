@@ -71,3 +71,41 @@ Implementación del sistema integrado de gestión de invernaderos e inventario
 - Añadido sistema de guardado manual para persistir cambios y eliminaciones en los recursos .tres.
 - Se rediseñó la experiencia de usuario (UX) con un estilo visual compacto para maximizar la visibilidad de elementos en pantalla.
 - Limpieza del proyecto eliminando escenas y scripts obsoletos del sistema de plantado anterior.
+
+## Commit N°19
+Adición de funcionalidad de reinicio al HUD
+
+- Se integró un botón de "Reiniciar" en la interfaz principal.
+- Implementación de lógica para vaciar los lotes de plantas de ambos invernaderos de forma persistente.
+- Añadida sincronización automática con la vista de gestión al reiniciar los datos.
+
+## Commit N°20
+Implementación de vista dinámica de invernaderos con carga de plantas
+
+### Funcionamiento
+* **Navegación:**
+
+Al hacer click sobre cualquiera de los dos invernaderos en el mapa del mundo, se almacena la ruta del recurso correspondiente (gh_left.tres o gh_right.tres) en el GameManager y se cambia a la escena 
+greenhouse_view.tscn
+.
+Un botón de regreso permite volver al mundo exterior.
+* **Posicionamiento de Plantas:**
+
+Los flowerpots se generan dinámicamente basándose en la cantidad total de plantas registradas en los PlantBatch del invernadero.
+Se posicionan de derecha a izquierda, alternando entre la fila superior e inferior antes de avanzar a la siguiente columna.
+Cada flowerpot muestra el sprite de la planta correspondiente según el recurso Plant asociado.
+* **Expansión Dinámica:**
+
+El invernadero base tiene capacidad para 28 plantas (14 columnas × 2 filas).
+Cuando la cantidad de plantas supera esta capacidad, el invernadero se expande automáticamente hacia la izquierda, generando tiles de piso y paredes/ventanas adicionales.
+* **Cámara Adaptativa:**
+
+Los límites de movimiento de la cámara se calculan dinámicamente según el ancho del invernadero.
+La cámara inicia posicionada en el extremo derecho del invernadero.
+Solo permite desplazamiento dentro de los límites visibles del invernadero, evitando mostrar el fondo vacío.
+
+### Archivos Principales
+- greenhouse_view.tscn / greenhouse_view.gd: Escena y lógica del interior del invernadero
+- flowerpot.tscn / flowerpot.gd: Componente reutilizable de maceta con planta
+- greenhouse.gd: Script de los edificios en el mundo (detecta clicks)
+- game_manager.gd: Almacena el path del invernadero actual

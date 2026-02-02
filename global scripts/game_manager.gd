@@ -2,6 +2,13 @@ extends Node
 
 var plants: Array = []
 
+# Path to the greenhouse resource currently being viewed
+var current_greenhouse_path: String = ""
+
+func open_greenhouse(resource_path: String) -> void:
+	current_greenhouse_path = resource_path
+	get_tree().change_scene_to_file("res://scenes/greenhouse_view.tscn")
+
 var start_to_gh_right: Array[Vector2] = [
 	Vector2(328, 336),
 	Vector2(328, 200),
@@ -34,7 +41,7 @@ func _on_plant_timer_timeout(plant_id):
 	
 	# --- STEP 2: Pick it up (Visuals + Logic) ---
 	RobotManager.queue_wait(1.0) # Robot pauses for 1 second to "grab"
-	RobotManager.queue_execute(func(): 
+	RobotManager.queue_execute(func():
 		# This code runs AFTER the robot arrives and waits
 		print("Robot picked up plant: ", plant_id)
 		# Add code here to change the sprite to 'holding plant'

@@ -25,6 +25,12 @@ func _ready() -> void:
 	left_sprite.modulate.a = 0.0
 	right_sprite.modulate.a = 0.0
 
+func set_limits(new_left: float, new_right: float) -> void:
+	left_limit = new_left
+	right_limit = new_right
+	# Ensure camera is within new limits
+	position.x = clamp(position.x, left_limit, right_limit)
+
 func _process(_delta: float) -> void:
 	if position.x == left_limit:
 		left_sprite.texture = disable_texture

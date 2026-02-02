@@ -615,6 +615,8 @@ debug_color = Color(0.34796205, 0.62023085, 0, 0.41960785)
 
 [node name="greenhouse2" type="Node2D" parent="."]
 position = Vector2(488, 122)
+script = ExtResource("2_k0juu")
+greenhouse_side = 1
 
 [node name="StaticBody2D" type="StaticBody2D" parent="greenhouse2"]
 
@@ -626,8 +628,16 @@ texture = ExtResource("1_rwgxs")
 region_enabled = true
 region_rect = Rect2(384, 324, 112, 76)
 
+[node name="click area" type="Area2D" parent="greenhouse2"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="greenhouse2/click area"]
+shape = SubResource("RectangleShape2D_71j4m")
+debug_color = Color(0.34796205, 0.62023085, 0, 0.41960785)
+
 [node name="robot" parent="." instance=ExtResource("2_71j4m")]
 position = Vector2(328, 200)
 
 [connection signal="mouse_entered" from="greenhouse/click area" to="greenhouse" method="_on_click_area_mouse_entered"]
 [connection signal="mouse_exited" from="greenhouse/click area" to="greenhouse" method="_on_click_area_mouse_exited"]
+[connection signal="mouse_entered" from="greenhouse2/click area" to="greenhouse2" method="_on_click_area_mouse_entered"]
+[connection signal="mouse_exited" from="greenhouse2/click area" to="greenhouse2" method="_on_click_area_mouse_exited"]
