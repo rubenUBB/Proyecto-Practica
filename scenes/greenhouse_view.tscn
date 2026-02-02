@@ -1,0 +1,102 @@
+[gd_scene load_steps=12 format=4 uid="uid://greenhouse_view_01"]
+
+[ext_resource type="Texture2D" uid="uid://c3du60o07wfcl" path="res://assets/buildings/buildings.png" id="1_fc18y"]
+[ext_resource type="Texture2D" uid="uid://bxnwcn82igx0o" path="res://assets/things/arrow.png" id="4_a8eqe"]
+[ext_resource type="Script" uid="uid://dqqlsm8xufjto" path="res://scenes/camera.gd" id="4_xva60"]
+[ext_resource type="Texture2D" uid="uid://c74y8r8a8n2br" path="res://assets/things/disable.png" id="6_xhf4x"]
+[ext_resource type="Texture2D" uid="uid://dswm7khsq0swg" path="res://assets/things/back_button.png" id="7_5q2dv"]
+[ext_resource type="Script" path="res://scenes/greenhouse_view.gd" id="8_view"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xhf4x"]
+texture = ExtResource("1_fc18y")
+8:23/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_5q2dv"]
+sources/1 = SubResource("TileSetAtlasSource_xhf4x")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vep7u"]
+texture = ExtResource("1_fc18y")
+9:20/0 = 0
+9:21/0 = 0
+9:22/0 = 0
+9:23/0 = 0
+10:23/0 = 0
+10:22/0 = 0
+10:21/0 = 0
+10:20/0 = 0
+7:22/0 = 0
+7:23/0 = 0
+7:21/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_udmw7"]
+sources/0 = SubResource("TileSetAtlasSource_vep7u")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xva60"]
+size = Vector2(30, 96)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vep7u"]
+size = Vector2(35, 18)
+
+[node name="GreenhouseView" type="Node2D"]
+script = ExtResource("8_view")
+
+[node name="tile layers" type="Node2D" parent="."]
+
+[node name="floor layer" type="TileMapLayer" parent="tile layers"]
+tile_map_data = PackedByteArray("AAAVAAwAAQAIABcAAAAVAAsAAQAIABcAAAAWAAsAAQAIABcAAAAWAAwAAQAIABcAAAAVAAoAAQAIABcAAAAWAAoAAQAIABcAAAAXAAoAAQAIABcAAAAiAAwAAQAIABcAAAAiAAsAAQAIABcAAAAiAAoAAQAIABcAAAAhAAwAAQAIABcAAAAhAAsAAQAIABcAAAAhAAoAAQAIABcAAAAgAAwAAQAIABcAAAAgAAsAAQAIABcAAAAgAAoAAQAIABcAAAAfAAwAAQAIABcAAAAfAAsAAQAIABcAAAAfAAoAAQAIABcAAAAeAAwAAQAIABcAAAAeAAsAAQAIABcAAAAeAAoAAQAIABcAAAAdAAwAAQAIABcAAAAdAAsAAQAIABcAAAAdAAoAAQAIABcAAAAcAAwAAQAIABcAAAAcAAsAAQAIABcAAAAcAAoAAQAIABcAAAAbAAwAAQAIABcAAAAbAAsAAQAIABcAAAAbAAoAAQAIABcAAAAaAAwAAQAIABcAAAAaAAsAAQAIABcAAAAaAAoAAQAIABcAAAAZAAwAAQAIABcAAAAZAAsAAQAIABcAAAAZAAoAAQAIABcAAAAYAAwAAQAIABcAAAAYAAsAAQAIABcAAAAYAAoAAQAIABcAAAAXAAwAAQAIABcAAAAXAAsAAQAIABcAAAA=")
+tile_set = SubResource("TileSet_5q2dv")
+
+[node name="wall layer" type="TileMapLayer" parent="tile layers"]
+tile_map_data = PackedByteArray("AAAVAAgAAAAHABUAAAAVAAkAAAAHABYAAAAWAAgAAAAHABUAAAAWAAkAAAAHABYAAAAXAAgAAAAHABUAAAAXAAkAAAAHABYAAAAYAAgAAAAHABUAAAAYAAkAAAAHABYAAAAZAAgAAAAHABUAAAAZAAkAAAAHABYAAAAaAAgAAAAHABUAAAAaAAkAAAAHABYAAAAbAAgAAAAHABUAAAAbAAkAAAAHABYAAAAcAAgAAAAHABUAAAAcAAkAAAAHABYAAAAdAAgAAAAHABUAAAAdAAkAAAAHABYAAAAeAAgAAAAHABUAAAAeAAkAAAAHABYAAAAfAAgAAAAHABUAAAAfAAkAAAAHABYAAAAgAAgAAAAHABUAAAAgAAkAAAAHABYAAAAhAAgAAAAHABUAAAAhAAkAAAAHABYAAAAiAAgAAAAHABUAAAAiAAkAAAAHABYAAAA=")
+tile_set = SubResource("TileSet_udmw7")
+
+[node name="PlantSlots" type="Node2D" parent="."]
+
+[node name="camera" type="Camera2D" parent="."]
+position = Vector2(450, 176)
+zoom = Vector2(2.5, 2.5)
+script = ExtResource("4_xva60")
+arrow_texture = ExtResource("4_a8eqe")
+disable_texture = ExtResource("6_xhf4x")
+
+[node name="areas" type="Node2D" parent="camera"]
+
+[node name="left area" type="Area2D" parent="camera/areas"]
+position = Vector2(-113, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="camera/areas/left area"]
+shape = SubResource("RectangleShape2D_xva60")
+debug_color = Color(0.34901962, 0.61960787, 0, 0.41960785)
+
+[node name="Sprite2D" type="Sprite2D" parent="camera/areas/left area"]
+texture = ExtResource("4_a8eqe")
+flip_h = true
+
+[node name="right area" type="Area2D" parent="camera/areas"]
+position = Vector2(113, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="camera/areas/right area"]
+shape = SubResource("RectangleShape2D_xva60")
+debug_color = Color(0.34901962, 0.61960787, 0, 0.41960785)
+
+[node name="Sprite2D" type="Sprite2D" parent="camera/areas/right area"]
+texture = ExtResource("4_a8eqe")
+
+[node name="back button area" type="Area2D" parent="camera/areas"]
+position = Vector2(108, -61)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="camera/areas/back button area"]
+position = Vector2(0.5, 0)
+shape = SubResource("RectangleShape2D_vep7u")
+debug_color = Color(0.34901962, 0.61960787, 0, 0.41960785)
+
+[node name="Sprite2D" type="Sprite2D" parent="camera/areas/back button area"]
+position = Vector2(1, 0)
+texture = ExtResource("7_5q2dv")
+
+[connection signal="mouse_entered" from="camera/areas/left area" to="camera" method="_on_left_area_mouse_entered"]
+[connection signal="mouse_exited" from="camera/areas/left area" to="camera" method="_on_left_area_mouse_exited"]
+[connection signal="mouse_entered" from="camera/areas/right area" to="camera" method="_on_right_area_mouse_entered"]
+[connection signal="mouse_exited" from="camera/areas/right area" to="camera" method="_on_right_area_mouse_exited"]
+[connection signal="mouse_entered" from="camera/areas/back button area" to="camera" method="_on_back_button_area_mouse_entered"]
+[connection signal="mouse_exited" from="camera/areas/back button area" to="camera" method="_on_back_button_area_mouse_exited"]
