@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://c3du60o07wfcl" path="res://assets/buildings/buildings.png" id="1_rwgxs"]
 [ext_resource type="Texture2D" uid="uid://bssi0ecur8epg" path="res://assets/tiles/tiles.png" id="2_4wyf3"]
 [ext_resource type="PackedScene" uid="uid://c61gmsuc3vhvq" path="res://scenes/robot.tscn" id="2_71j4m"]
-[ext_resource type="Script" uid="uid://du0uwsv4aemdi" path="res://scenes/greenhouse.gd" id="2_k0juu"]
+[ext_resource type="Script" uid="uid://cufhfft8ph5w0" path="res://scenes/greenhouse_scene.gd" id="3_71j4m"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rwgxs"]
 texture = ExtResource("2_4wyf3")
@@ -595,7 +595,8 @@ tile_set = SubResource("TileSet_rwgxs")
 
 [node name="greenhouse" type="Node2D" parent="."]
 position = Vector2(152, 122)
-script = ExtResource("2_k0juu")
+script = ExtResource("3_71j4m")
+greenhouse_side = 0
 
 [node name="StaticBody2D" type="StaticBody2D" parent="greenhouse"]
 
@@ -615,7 +616,7 @@ debug_color = Color(0.34796205, 0.62023085, 0, 0.41960785)
 
 [node name="greenhouse2" type="Node2D" parent="."]
 position = Vector2(488, 122)
-script = ExtResource("2_k0juu")
+script = ExtResource("3_71j4m")
 greenhouse_side = 1
 
 [node name="StaticBody2D" type="StaticBody2D" parent="greenhouse2"]

@@ -8,50 +8,94 @@ extends Path2D
 var last_path_cache: Array[Vector2] = []
 
 func _ready() -> void:
+	print("[Robot] _ready() called")
+	print("[Robot] Initial current_scene value: ", current_scene)
+	
+	# Dynamically determine scene name based on parent greenhouse (if in greenhouse scene)
+	var parent = get_parent()
+	print("[Robot] Parent node: ", parent.name if parent else "null")
+	
+	# Try to access gh_data directly (it's a script variable, not a node property)
+	if parent and parent.get("gh_data"):
+		var gh_data = parent.get("gh_data")
+		print("[Robot] Parent has gh_data: ", gh_data)
+		
+		# Check if greenhouse_location exists
+		if gh_data and "greenhouse_location" in gh_data and gh_data.greenhouse_location != null:
+			print("[Robot] gh_data.greenhouse_location = ", gh_data.greenhouse_location)
+			if gh_data.greenhouse_location == Greenhouse.GhLocation.Left:
+				current_scene = "greenhouse_left"
+			else:
+				current_scene = "greenhouse_right"
+			print("[Robot] Dynamically set scene to: ", current_scene)
+		else:
+			# Fallback: detect from GameManager.current_greenhouse_path
+			var path = GameManager.current_greenhouse_path
+			print("[Robot] No greenhouse_location, using path: ", path)
+			if "left" in path.to_lower():
+				current_scene = "greenhouse_left"
+			elif "right" in path.to_lower():
+				current_scene = "greenhouse_right"
+			else:
+				# Keep current value
+				print("[Robot] Could not detect from path, keeping: ", current_scene)
+			print("[Robot] Scene detected from path: ", current_scene)
+	else:
+		print("[Robot] Parent has no gh_data, keeping current_scene = ", current_scene)
+	
+	print("[Robot] Final current_scene = ", current_scene)
+	print("[Robot] RobotManager.current_scene = ", RobotManager.current_scene)
+	
 	# Register self with the manager
-	RobotManager.active_robot = self
+	RobotManager.register_robot(current_scene, self)
 	
 	# Initial sync (draws the robot at idle position or current job position)
 	sync_with_manager()
 
-func _process(delta: float) -> void:
-	# Only update progress if we are actively moving in this scene
-	if RobotManager.is_busy and RobotManager.current_scene == current_scene:
-		path_follow.progress_ratio = RobotManager.move_progress
-
 func _exit_tree() -> void:
-	# Clean up reference so Manager stops trying to talk to us
-	if RobotManager.active_robot == self:
-		RobotManager.active_robot = null
+	# Unregister when this scene unloads
+	RobotManager.unregister_robot()
 
 func sync_with_manager():
-	# 1. Is the robot supposed to be in this scene?
-	if RobotManager.current_scene == current_scene:
-		visible = true
+	# --- 1. DETERMINE VISIBILITY ---
+	# Determine visibility: show if Manager's current scene matches this robot's scene
+	var should_be_visible = (RobotManager.current_scene == current_scene)
+	
+	if visible != should_be_visible:
+		print("[Robot:", current_scene, "] Visibility changing: ", visible, " -> ", should_be_visible)
+		print("  Reason: RobotManager.current_scene='", RobotManager.current_scene, "' vs robot.current_scene='", current_scene, "'")
+		visible = should_be_visible
+	
+	# CRITICAL: Do NOT return early if invisible!
+	# Invisible robots must still update their position so they're ready when they become visible again.
+	
+	# --- 2. HANDLE MOVING STATE ---
+	if RobotManager.is_busy and RobotManager.current_task.get("type") == RobotManager.TaskType.MOVE:
+		# Only rebuild curve if the path has actually changed
+		if RobotManager.current_path != last_path_cache:
+			rebuild_curve(RobotManager.current_path)
+			last_path_cache = RobotManager.current_path.duplicate()
 		
-		# CASE A: MOVING (We have a path and are busy)
-		if RobotManager.is_busy and RobotManager.current_path.size() > 0:
-			# Only rebuild the curve if the path data actually changed
-			if RobotManager.current_path != last_path_cache:
-				rebuild_curve(RobotManager.current_path)
-				last_path_cache = RobotManager.current_path.duplicate()
-			
-			path_follow.progress_ratio = RobotManager.move_progress
-			
-		# CASE B: IDLE (Not busy, just stand at the last known spot)
-		else:
-			curve.clear_points()
-			# We add the point twice to create a "path" that is just a single dot
-			var local_pos = to_local(RobotManager.last_known_position)
-			curve.add_point(local_pos)
-			curve.add_point(local_pos)
-			path_follow.progress_ratio = 0.0
-			# Reset cache so next move forces a rebuild
-			last_path_cache = []
-
+		# Apply movement progress
+		path_follow.progress_ratio = clamp(RobotManager.move_progress, 0.0, 0.9999)
+	
+	# --- 3. HANDLE IDLE STATE ---
 	else:
-		# Robot is in another scene (Greenhouse A vs Greenhouse B)
-		visible = false
+		# Robot is idle - position at last_known_position
+		var target_pos = RobotManager.last_known_position
+		
+		# Only rebuild the idle curve if needed (optimization)
+		if curve.point_count == 0 or (curve.point_count > 0 and curve.get_point_position(0) != to_local(target_pos)):
+			curve.clear_points()
+			last_path_cache.clear() # Clear cache so moving again works later
+			
+			# Create a valid micro-path with 2 points (PathFollow2D requires at least 2 points)
+			var local_target = to_local(target_pos)
+			curve.add_point(local_target)
+			curve.add_point(local_target + Vector2(0.1, 0)) # Tiny offset for valid path
+			
+			# Position at the start (the actual target position)
+			path_follow.progress_ratio = 0.0
 
 func rebuild_curve(points: Array[Vector2]):
 	curve.clear_points()

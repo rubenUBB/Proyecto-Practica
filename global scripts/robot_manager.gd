@@ -14,7 +14,7 @@ var last_known_position: Vector2 = Vector2(328, 336)
 var current_scene: String = "world" # The scene the robot starts in
 
 # --- REFERENCES ---
-var active_robot: Path2D = null # The robot script registers itself here
+var active_robot: Node = null  # The currently loaded robot (changes when scenes switch)
 
 # --- SHARED DATA (For Visuals) ---
 var current_path: Array[Vector2] = []
@@ -49,11 +49,33 @@ func queue_execute(callable: Callable):
 # --- THE BRAIN (Processing) ---
 
 func check_queue():
-	if is_busy:
+	if task_queue.is_empty():
+		print("[Manager] Queue empty, nothing to do")
 		return
 	
-	if task_queue.size() > 0:
-		start_next_task()
+	# CRITICAL: Don't start a new task if one is already running!
+	if is_busy:
+		return
+		
+	is_busy = true
+	current_task = task_queue.pop_front()
+	print("[Manager] Starting task type=", current_task.get("type"), " scene=", current_task.get("scene", "N/A"))
+	
+	# --- RESET VARIABLES HERE ---
+	move_progress = 0.0
+	wait_timer = 0.0
+	
+	# Load task-specific data and setup based on type
+	if current_task.has("scene"):
+		current_scene = current_task.scene
+	
+	# IMPORTANT: For MOVE tasks, call setup_move_task to calculate proper speed
+	if current_task.get("type") == TaskType.MOVE:
+		setup_move_task(current_task)
+		print("[Manager] MOVE task: speed=", move_speed, " path_length=", current_path.size())
+	elif current_task.has("path"):
+		# Fallback: load path directly if not a MOVE task but has path
+		current_path = current_task.path
 
 func start_next_task():
 	is_busy = true
@@ -71,37 +93,58 @@ func start_next_task():
 			call_deferred("finish_task")
 
 func finish_task():
-	print("Manager: Task Finished.")
-	is_busy = false
+	print("[Manager] Task Finished: type=", current_task.get("type"))
 	
-	# If we just finished moving, update the idle position to the end of the path
+	# Save the final position so the next time the robot spawns, it appears here.
 	if current_task.type == TaskType.MOVE and current_path.size() > 0:
 		last_known_position = current_path.back()
+		print("[Manager] Saved position: ", last_known_position)
 	
+	is_busy = false
 	current_task = {}
 	check_queue()
+
+func register_robot(scene_name: String, robot_node: Node):
+	active_robot = robot_node
+	print("[Manager] Robot registered for scene: ", scene_name)
+	print("[Manager] Active robot is now: ", active_robot)
+	
+	# Immediately sync the newly registered robot
+	if is_instance_valid(active_robot):
+		active_robot.sync_with_manager()
+
+func unregister_robot():
+	print("[Manager] Robot unregistered")
+	active_robot = null
 
 # --- SIMULATION LOOP ---
 
 func _process(delta: float):
+	# --- 1. SYNC ACTIVE ROBOT (if it exists) ---
+	if is_instance_valid(active_robot):
+		active_robot.sync_with_manager()
+			
 	if not is_busy:
 		return
-		
+
+	# --- 2. RUN THE TASK LOGIC ---
 	match current_task.get("type"):
 		TaskType.MOVE:
 			move_progress += delta * move_speed
 			
-			# Notify visuals
-			if active_robot: 
-				active_robot.sync_with_manager()
-			
 			if move_progress >= 1.0:
 				finish_task()
-				
+
 		TaskType.WAIT:
-			wait_timer -= delta
-			if wait_timer <= 0:
+			wait_timer += delta
+			if wait_timer >= current_task.get("duration", 0.0):
 				finish_task()
+				
+		TaskType.EXECUTE:
+			var callable = current_task.get("callable")
+			if callable:
+				callable.call()
+			finish_task()
 
 func setup_move_task(task_data):
 	current_path = task_data.path

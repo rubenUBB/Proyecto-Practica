@@ -65,6 +65,9 @@ func _save_greenhouse(path: String, container: VBoxContainer):
 	
 	gh.plant_batches = new_batches
 	ResourceSaver.save(gh, path)
+	
+	GameManager.load_batches_from_greenhouse(GameManager.gh_left_data, GameManager.gh_left_data.resource_path)
+	GameManager.load_batches_from_greenhouse(GameManager.gh_right_data, GameManager.gh_right_data.resource_path)
 
 func _on_close_button_pressed() -> void:
 	close_view()
