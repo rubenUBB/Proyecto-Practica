@@ -109,3 +109,24 @@ Solo permite desplazamiento dentro de los límites visibles del invernadero, evi
 - flowerpot.tscn / flowerpot.gd: Componente reutilizable de maceta con planta
 - greenhouse.gd: Script de los edificios en el mundo (detecta clicks)
 - game_manager.gd: Almacena el path del invernadero actual
+
+## Commit N°21
+Implementación de lógica de recolección automática y sincronización de robot entre escenas
+
+### GameManager
+- Implementación de sistema de "pedidos activos" que gestiona el tiempo de crecimiento de las plantas.
+- Cálculo de posiciones de macetas y carga de datos desde recursos `Greenhouse`.
+- Lógica de `queue_plant_collection` para secuenciar el movimiento del robot: ir al invernadero, entrar, recoger planta y salir.
+- Definición de puntos de entrada/salida y rutas para el invernadero izquierdo.
+
+### RobotManager
+- Soporte para cambio de escenas mediante `register_robot` y `unregister_robot`.
+- Persistencia de la `last_known_position` para mantener la continuidad del movimiento entre escenas.
+
+### Greenhouse
+- Expansión dinámica del tamaño de la habitación (TileMap) basada en la cantidad de macetas necesarias.
+- Lógica de inicialización que detecta el recurso a cargar y registra el robot presente en la escena.
+
+### Otros
+- Actualización de `Plant` resource con `sprite_coord` para el manejo de frames de animación.
+- Configuración de inputs (click derecho) en `project.godot`.

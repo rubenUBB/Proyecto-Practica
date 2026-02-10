@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PlantBatch" load_steps=3 format=3 uid="uid://c85m7v4yrhf8u"]
+
+[ext_resource type="Resource" path="res://resources/Plant/carrot.tres" id="1_3crmy"]
+[ext_resource type="Script" uid="uid://bauctt6cw6n7a" path="res://resources/PlantBatch/PlantBatch.gd" id="2_syehf"]
+
+[resource]
+script = ExtResource("2_syehf")
+plant_info = ExtResource("1_3crmy")
+batch_amount = 20
+batch_time = 30
+metadata/_custom_type_script = "uid://bauctt6cw6n7a"

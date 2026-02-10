@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PlantBatch" load_steps=3 format=3 uid="uid://ci8opbo6lajfq"]
+
+[ext_resource type="Resource" uid="uid://de1g4f5q1smk3" path="res://resources/Plant/tomato.tres" id="1_yynw1"]
+[ext_resource type="Script" uid="uid://bauctt6cw6n7a" path="res://resources/PlantBatch/PlantBatch.gd" id="2_71460"]
+
+[resource]
+script = ExtResource("2_71460")
+plant_info = ExtResource("1_yynw1")
+batch_amount = 15
+batch_time = 45
+metadata/_custom_type_script = "uid://bauctt6cw6n7a"
