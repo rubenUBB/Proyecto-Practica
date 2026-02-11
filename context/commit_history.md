@@ -150,3 +150,12 @@ Refactorización del sistema de cosecha y entrega visual con correcciones de nav
 - **Glitch de Posición**: Solución al "parpadeo" del robot al cambiar de escena (World <-> Greenhouse) mediante la pre-sincronización de `last_known_position` y `current_scene` durante la espera de transición.
 - **Navegación**: Corrección de las coordenadas de la puerta interior del invernadero derecho (`GH_RIGHT_DOOR_INSIDE`) para coincidir con la distribución del mapa.
 - **GameManager**: Nuevas funciones auxiliares `calculate_next_free_pos` y `cleanup_and_reset_greenhouse`.
+
+## Commit N°23
+Agregar menu del robot y ajustes de tiempos/limpieza de batches
+
+- Nuevo menu de robot con inventario por casillas, colores por batch y semanas restantes
+- Traslado manual con click derecho y confirmacion con Aceptar
+- Semanas = 10s y preservacion de tiempos al editar invernadero
+- Limpieza persistente de batches vacios al abrir gestion
+- Ajustes de HUD y UI relacionados

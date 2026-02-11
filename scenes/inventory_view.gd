@@ -22,8 +22,16 @@ func _on_new_plant_button_pressed() -> void:
 
 
 func load_data():
+	_cleanup_empty_batches(GH_LEFT_PATH)
+	_cleanup_empty_batches(GH_RIGHT_PATH)
 	_fill_list(GH_LEFT_PATH, left_list, true)
 	_fill_list(GH_RIGHT_PATH, right_list, false)
+
+func _cleanup_empty_batches(path: String):
+	var gh = load(path) as Greenhouse
+	if not gh:
+		return
+	GameManager.cleanup_and_reset_greenhouse(gh)
 
 func _fill_list(path: String, container: VBoxContainer, is_left: bool):
 	for child in container.get_children(): child.queue_free()
@@ -32,6 +40,8 @@ func _fill_list(path: String, container: VBoxContainer, is_left: bool):
 	if not gh: return
 	
 	for batch in gh.plant_batches:
+		if batch.batch_amount <= 0:
+			continue
 		var row = BATCH_ROW_SCENE.instantiate()
 		container.add_child(row)
 		row.setup(batch, is_left)
