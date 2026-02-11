@@ -62,6 +62,7 @@ position = Vector2(552, 182)
 current_scene = "greenhouse_left"
 
 [node name="flowerpot" type="Node2D" parent="."]
+visible = false
 position = Vector2(536, 166)
 
 [node name="Sprite2D" type="Sprite2D" parent="flowerpot"]
@@ -79,6 +80,7 @@ vframes = 11
 frame = 5
 
 [node name="flowerpot2" type="Node2D" parent="."]
+visible = false
 position = Vector2(520, 166)
 
 [node name="Sprite2D" type="Sprite2D" parent="flowerpot2"]
