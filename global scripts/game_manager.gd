@@ -7,6 +7,8 @@ var plants: Array = []
 
 var active_batch: Array[Dictionary] = []
 
+const SECONDS_PER_WEEK: float = 10.0
+
 # NEW: Store pre-calculated positions by greenhouse resource path
 var greenhouse_positions: Dictionary = {}  # path -> Array[Vector2]
 
@@ -238,6 +240,10 @@ func cleanup_and_reset_greenhouse(gh_data: Greenhouse):
 			# Also clean from offsets if present
 			if batch_harvest_offsets.has(batch):
 				batch_harvest_offsets.erase(batch)
+			# Remove any queued harvests for this batch
+			for i in range(pending_harvests.size() - 1, -1, -1):
+				if pending_harvests[i] == batch:
+					pending_harvests.remove_at(i)
 			print("[GameManager] Removed empty batch: ", batch)
 			
 	# 2. Reset offsets for remaining batches (since visuals are reset)
@@ -248,6 +254,10 @@ func cleanup_and_reset_greenhouse(gh_data: Greenhouse):
 				
 	# 3. Reload positions? Potentially needed if used elsewhere
 	load_batches_from_greenhouse(gh_data, gh_data.resource_path)
+
+	# 4. Persist cleanup to disk
+	if gh_data.resource_path != "":
+		ResourceSaver.save(gh_data, gh_data.resource_path)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("right_click"):
@@ -307,6 +317,22 @@ func load_batches_from_greenhouse(gh_data: Greenhouse, resource_path: String):
 		print("[GameManager] Greenhouse ", resource_path, " has no plant batches")
 		greenhouse_positions[resource_path] = [] as Array[Vector2]  # Store empty typed array
 		return
+
+	# Preserve remaining time for existing batches in this greenhouse
+	var preserved_times: Dictionary = {}
+	if gh_data.plant_batches:
+		for order in active_batch:
+			var batch_res = order.get("batch_resource")
+			if batch_res and gh_data.plant_batches.has(batch_res):
+				preserved_times[batch_res] = max(order.get("time_left", 0.0), 0.0)
+
+		# Remove existing active orders for this greenhouse to avoid duplicates
+		var filtered: Array[Dictionary] = []
+		for order in active_batch:
+			var batch_res = order.get("batch_resource")
+			if not (batch_res and gh_data.plant_batches.has(batch_res)):
+				filtered.append(order)
+		active_batch = filtered
 	
 	var pot_index = 0  # Track global pot index across all batches in this greenhouse
 	var all_positions: Array[Vector2] = []
@@ -323,12 +349,13 @@ func load_batches_from_greenhouse(gh_data: Greenhouse, resource_path: String):
 		all_positions.append_array(batch_positions)
 		
 		# Create a new "Live Order" with pre-calculated positions
+		var remaining_time = preserved_times.get(batch, batch.batch_time * SECONDS_PER_WEEK)
 		var new_order = {
 			"plant_res": batch.plant_info,
 			"amount": batch.batch_amount,
-			"time_left": batch.batch_time,
+			"time_left": remaining_time,
 			"origin_loc": gh_data.greenhouse_location if "greenhouse_location" in gh_data else null,
-			"status": "GROWING",
+			"status": "READY" if remaining_time <= 0.0 else "GROWING",
 			"pot_positions": batch_positions,  # ✅ Pre-calculated positions!
 			"batch_resource": batch # Store reference to the actual resource
 		}
@@ -346,6 +373,14 @@ func load_batches_from_greenhouse(gh_data: Greenhouse, resource_path: String):
 		print("Amount: ", plant.batch_amount, " of ", plant.plant_info.plant_name)
 		print("Time: ", plant.batch_time, " seconds")
 		print()
+
+func get_remaining_seconds_for_batch(batch: PlantBatch) -> float:
+	if not batch:
+		return -1.0
+	for order in active_batch:
+		if order.get("batch_resource") == batch:
+			return max(order.get("time_left", 0.0), 0.0)
+	return -1.0
 
 # Calculate positions for all pots in a batch (pre-calculation, no spawning required)
 func calculate_batch_pot_positions(greenhouse_loc, start_index: int, amount: int) -> Array[Vector2]:

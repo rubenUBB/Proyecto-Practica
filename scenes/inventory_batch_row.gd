@@ -17,7 +17,15 @@ func setup(batch: PlantBatch, is_left: bool):
 		tooltip_text = batch.plant_info.plant_name
 	
 	quantity_input.text = str(batch.batch_amount)
-	time_input.text = str(batch.batch_time)
+	if is_left_gh:
+		var remaining_seconds = GameManager.get_remaining_seconds_for_batch(batch)
+		if remaining_seconds >= 0.0:
+			var weeks_left = int(ceil(remaining_seconds / GameManager.SECONDS_PER_WEEK))
+			time_input.text = str(weeks_left)
+		else:
+			time_input.text = str(batch.batch_time)
+	else:
+		time_input.text = str(batch.batch_time)
 	
 	# Hide time input if it's the right greenhouse
 	time_container.visible = is_left_gh

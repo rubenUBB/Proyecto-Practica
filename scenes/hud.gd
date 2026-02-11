@@ -3,9 +3,13 @@ extends CanvasLayer
 @onready var buttons_container: HBoxContainer = %ButtonsContainer
 
 const INVENTORY_VIEW_SCENE = preload("res://scenes/inventory_view.tscn")
+const ROBOT_MENU_SCENE = preload("res://scenes/robot_menu.tscn")
 
 func _on_open_inventory_button_pressed() -> void:
 	show_inventory()
+
+func _on_open_robot_menu_button_pressed() -> void:
+	show_robot_menu()
 
 func show_inventory() -> void:
 	if has_node("InventoryView"): return
@@ -16,6 +20,16 @@ func show_inventory() -> void:
 	
 	buttons_container.hide()
 	inv.tree_exited.connect(_on_menu_closed)
+
+func show_robot_menu() -> void:
+	if has_node("RobotMenu"): return
+	
+	var menu = ROBOT_MENU_SCENE.instantiate()
+	menu.name = "RobotMenu"
+	add_child(menu)
+	
+	buttons_container.hide()
+	menu.tree_exited.connect(_on_menu_closed)
 
 func _on_reset_button_pressed() -> void:
 	_clear_gh("res://resources/Greenhouse/gh_left.tres")
