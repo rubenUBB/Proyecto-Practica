@@ -48,6 +48,20 @@ func queue_execute(callable: Callable):
 
 # --- THE BRAIN (Processing) ---
 
+func get_predicted_position() -> Vector2:
+	# 1. Check queued tasks in reverse
+	for i in range(task_queue.size() - 1, -1, -1):
+		var task = task_queue[i]
+		if task.get("type") == TaskType.MOVE and task.has("path") and not task.path.is_empty():
+			return task.path.back()
+			
+	# 2. Check current task
+	if is_busy and current_task.get("type") == TaskType.MOVE and not current_path.is_empty():
+		return current_path.back()
+		
+	# 3. Fallback to last known
+	return last_known_position
+
 func check_queue():
 	if task_queue.is_empty():
 		print("[Manager] Queue empty, nothing to do")
@@ -141,9 +155,11 @@ func _process(delta: float):
 				finish_task()
 				
 		TaskType.EXECUTE:
-			var callable = current_task.get("callable")
-			if callable:
-				callable.call()
+			var act = current_task.get("action")
+			if act:
+				act.call()
+			else:
+				print("Manager: WARNING: No action found in EXECUTE task")
 			finish_task()
 
 func setup_move_task(task_data):

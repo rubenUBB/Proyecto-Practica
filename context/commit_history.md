@@ -130,3 +130,23 @@ Implementación de lógica de recolección automática y sincronización de robo
 ### Otros
 - Actualización de `Plant` resource con `sprite_coord` para el manejo de frames de animación.
 - Configuración de inputs (click derecho) en `project.godot`.
+
+## Commit N°22
+Refactorización del sistema de cosecha y entrega visual con correcciones de navegación
+
+### Cosecha (Harvest)
+- Implementación de orden de cosecha directo (First-In-First-Out) desde el índice 0.
+- Sistema de `batch_harvest_offsets` para rastrear plantas cosechadas en la sesión actual sin eliminar los lotes inmediatamente.
+- Eliminación diferida de lotes vacíos al recargar la escena para mantener la estabilidad visual.
+
+### Entrega Visual (Delivery)
+- Secuencia completa de entrega en el invernadero de destino:
+    1.  Entrada del robot.
+    2.  Instanciación de maceta vacía en la siguiente posición disponible.
+    3.  Caminata hacia la maceta y llenado visual (aparición de la planta).
+    4.  Salida del robot hacia el mundo exterior.
+
+### Correcciones Técnicas
+- **Glitch de Posición**: Solución al "parpadeo" del robot al cambiar de escena (World <-> Greenhouse) mediante la pre-sincronización de `last_known_position` y `current_scene` durante la espera de transición.
+- **Navegación**: Corrección de las coordenadas de la puerta interior del invernadero derecho (`GH_RIGHT_DOOR_INSIDE`) para coincidir con la distribución del mapa.
+- **GameManager**: Nuevas funciones auxiliares `calculate_next_free_pos` y `cleanup_and_reset_greenhouse`.

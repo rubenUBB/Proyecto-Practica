@@ -151,3 +151,50 @@ func spawn_pot(position: Vector2, batch_data: PlantBatch):
 	# Use the pre-calculated position
 	new_pot.position = position
 	new_pot.get_node("crop/Sprite2D").frame_coords = Vector2i(5, batch_data.plant_info.sprite_coord)
+
+func remove_pot_at(pos: Vector2):
+	# Find pot in children closest to this position
+	var threshold = 5.0 # pixels
+	
+	for child in pots_container.get_children():
+		if child.position.distance_to(pos) < threshold:
+			print("[Greenhouse] Hiding crop at ", pos)
+			var crop_node = child.get_node_or_null("crop")
+			if crop_node:
+				crop_node.visible = false
+			return
+	
+	print("[Greenhouse] WARNING: No pot found at ", pos)
+
+func spawn_empty_pot(pos: Vector2):
+	# Check if pot already exists at this position
+	var threshold = 5.0
+	for child in pots_container.get_children():
+		if child.position.distance_to(pos) < threshold:
+			return # Already exists
+			
+	var new_pot = pot_scene.instantiate()
+	pots_container.add_child(new_pot)
+	new_pot.position = pos
+	
+	# Hide crop initially
+	var crop = new_pot.get_node_or_null("crop")
+	if crop:
+		crop.visible = false
+	print("[Greenhouse] Spawned empty pot at ", pos)
+
+func fill_pot_at(pos: Vector2, plant_info: Resource):
+	var threshold = 5.0
+	for child in pots_container.get_children():
+		if child.position.distance_to(pos) < threshold:
+			var crop = child.get_node_or_null("crop")
+			if crop:
+				crop.visible = true
+				if plant_info:
+					# Assuming crop has a Sprite2D child
+					var sprite = crop.get_node_or_null("Sprite2D")
+					if sprite:
+						sprite.frame_coords = Vector2i(5, plant_info.sprite_coord)
+			print("[Greenhouse] Filled pot at ", pos)
+			return
+	print("[Greenhouse] WARNING: Could not find pot to fill at ", pos)
