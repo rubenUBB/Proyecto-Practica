@@ -8,6 +8,7 @@
 [node name="robot" type="Path2D"]
 curve = SubResource("Curve2D_br0rw")
 script = ExtResource("1_ykvnc")
+carrying_pot_offset = Vector2(0, -7.5)
 
 [node name="robot follow" type="PathFollow2D" parent="."]
 rotates = false

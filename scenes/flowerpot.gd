@@ -11,9 +11,9 @@ const PLANT_FRAMES = {
 }
 
 func setup(plant: Plant) -> void:
-	if plant and plant.plant_name in PLANT_FRAMES:
-		crop_sprite.frame = PLANT_FRAMES[plant.plant_name]
-		crop_sprite.visible = true
+	if plant:
+		crop_sprite.frame_coords = Vector2i(5, plant.sprite_coord)
+		$crop.visible = true
 	else:
 		# Unknown plant or null - hide the crop
-		crop_sprite.visible = false
+		$crop.visible = false

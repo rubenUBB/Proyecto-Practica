@@ -507,7 +507,9 @@ func queue_plant_collection(pot_pos: Vector2, origin_greenhouse, destination_gre
 		# remove_position_from_greenhouse(origin_path, pot_pos) # NO LONGER NEEDED with dynamic JIT calculation
 		print("[GameManager] Removed plant from source batch")
 		
-		# TODO: Change robot sprite to "carrying"
+		# Visual update: Show plant on robot
+		print("[GameManager] Calling RobotManager.set_carried_plant with ", batch_order["plant_res"].plant_name)
+		RobotManager.set_carried_plant(batch_order["plant_res"])
 	)
 	
 	# === PHASE 3: Exit greenhouse ===
@@ -579,6 +581,9 @@ func queue_plant_collection(pot_pos: Vector2, origin_greenhouse, destination_gre
 		var current_scene = get_tree().current_scene
 		if current_scene.has_method("fill_pot_at"):
 			current_scene.fill_pot_at(dest_pot_pos, batch_order["plant_res"])
+			
+		# Visual update: Hide plant on robot
+		RobotManager.clear_carried_plant()
 			
 		print("[GameManager] Delivered plant to destination")
 	)

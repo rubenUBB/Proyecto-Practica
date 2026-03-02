@@ -7,9 +7,25 @@ extends Path2D
 # Optimization: Stores the last path we drew so we don't redraw it every frame
 var last_path_cache: Array[Vector2] = []
 
+var flowerpot_scene: PackedScene = preload("res://scenes/flowerpot.tscn")
+var carried_pot: Node2D = null
+
+@export var carrying_pot_offset: Vector2 = Vector2(0, -25)
+@export var carrying_pot_z_index: int = 1
+
 func _ready() -> void:
 	print("[Robot] _ready() called")
 	print("[Robot] Initial current_scene value: ", current_scene)
+	
+	# Instantiate carried pot
+	carried_pot = flowerpot_scene.instantiate()
+	carried_pot.visible = true
+	carried_pot.position = carrying_pot_offset
+	carried_pot.z_index = carrying_pot_z_index
+	path_follow.add_child(carried_pot)
+	# initially hide the plant inside
+	if carried_pot.has_node("crop"):
+		carried_pot.get_node("crop").visible = false
 	
 	# Dynamically determine scene name based on parent greenhouse (if in greenhouse scene)
 	var parent = get_parent()
@@ -104,3 +120,13 @@ func rebuild_curve(points: Array[Vector2]):
 		# Convert Global (Manager) -> Local (Visual Node)
 		var local_point = to_local(global_point)
 		curve.add_point(local_point)
+
+func carry_plant(plant_info: Resource):
+	if carried_pot and carried_pot.has_method("setup"):
+		carried_pot.setup(plant_info)
+		print("[Robot] Visual: Carrying plant ", plant_info.plant_name)
+
+func drop_plant():
+	if carried_pot and carried_pot.has_node("crop"):
+		carried_pot.get_node("crop").visible = false
+		print("[Robot] Visual: Dropped plant")
