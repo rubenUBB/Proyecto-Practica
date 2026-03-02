@@ -21,6 +21,7 @@ var current_path: Array[Vector2] = []
 var move_progress: float = 0.0
 var move_speed: float = 1.0
 var wait_timer: float = 0.0
+var carried_plant: Resource = null # NEW: Track plant across scenes
 
 # --- API: ADD TASKS HERE ---
 
@@ -126,6 +127,11 @@ func register_robot(scene_name: String, robot_node: Node):
 	# Immediately sync the newly registered robot
 	if is_instance_valid(active_robot):
 		active_robot.sync_with_manager()
+		# Sync visual carried state newly registered robot
+		if carried_plant != null and active_robot.has_method("carry_plant"):
+			active_robot.carry_plant(carried_plant)
+		elif carried_plant == null and active_robot.has_method("drop_plant"):
+			active_robot.drop_plant()
 
 func unregister_robot():
 	print("[Manager] Robot unregistered")
@@ -178,3 +184,13 @@ func setup_move_task(task_data):
 		move_speed = 1.0 # Instant if distance is 0
 		
 	move_progress = 0.0
+
+func set_carried_plant(plant_info: Resource):
+	carried_plant = plant_info
+	if is_instance_valid(active_robot) and active_robot.has_method("carry_plant"):
+		active_robot.carry_plant(plant_info)
+
+func clear_carried_plant():
+	carried_plant = null
+	if is_instance_valid(active_robot) and active_robot.has_method("drop_plant"):
+		active_robot.drop_plant()
