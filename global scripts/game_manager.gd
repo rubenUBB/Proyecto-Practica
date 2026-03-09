@@ -9,19 +9,135 @@ var active_batch: Array[Dictionary] = []
 
 const SECONDS_PER_WEEK: float = 10.0
 
-# NEW: Store pre-calculated positions by greenhouse resource path
+# Store pre-calculated positions by greenhouse resource path
 var greenhouse_positions: Dictionary = {}  # path -> Array[Vector2]
 
-# NEW: Harvest Queue
+# Harvest Queue
 var pending_harvests: Array[PlantBatch] = []
 
-# NEW: Track "phantom" filled slots during a session { batch_resource: int (count) }
+# Track "phantom" filled slots during a session { batch_resource: int (count) }
 var batch_harvest_offsets: Dictionary = {} 
 
-# Path to the greenhouse resource currently being viewed
+# Minimum columns required per greenhouse (used when manually assigning slots)
+# { gh_resource_path: int }  — 1-based column count
+var min_required_columns: Dictionary = {}
+
+# Log of transfers that have been dispatched to the robot (populated by queue_plant_collection,
+# removed by remove_plant_from_batch when the plant is physically picked up).
+# Each entry: { plant_name, plant_icon, source_slot_id, dest_slot_id, batch_ref }
+var transfer_log: Array[Dictionary] = []
 
 # Path to the greenhouse resource currently being viewed
 var current_greenhouse_path: String = ""
+
+# ============================================================
+# SLOT IDENTIFICATION API
+# ============================================================
+# Slot naming convention (public-facing):
+#   Row A = top row, Row B = bottom row
+#   Numbered 1, 2, 3... from right (door side) to left
+#   Examples: A-1 (top-right), B-1 (bottom-right), A-2, B-2, ...
+#
+# A-1 -> index 0 | B-1 -> index 1 | A-2 -> index 2 | B-2 -> index 3 ...
+# Formula: index = (col_number - 1) * 2 + row   (row: A=0, B=1)
+# ============================================================
+
+# Parse a slot ID string ("A-3", "b-7") into its components.
+# Returns { "row": 0|1, "col_1based": int, "col_0based": int }
+# Returns {} on invalid input.
+static func parse_slot_id(slot_id: String) -> Dictionary:
+	var upper = slot_id.strip_edges().to_upper()
+	var dash_pos = upper.find("-")
+	if dash_pos < 0:
+		return {}
+	var row_str = upper.substr(0, dash_pos)
+	var col_str = upper.substr(dash_pos + 1)
+	if row_str != "A" and row_str != "B":
+		return {}
+	var col_num = col_str.to_int()
+	if col_num <= 0:
+		return {}
+	return {
+		"row": 0 if row_str == "A" else 1,
+		"col_1based": col_num,
+		"col_0based": col_num - 1
+	}
+
+# Convert a slot ID ("A-1", "B-3") to a linear pot index (0-based).
+# A-1 -> 0, B-1 -> 1, A-2 -> 2, B-2 -> 3, A-N -> (N-1)*2, B-N -> (N-1)*2+1
+# Returns -1 on invalid input.
+static func slot_id_to_index(slot_id: String) -> int:
+	var parsed = parse_slot_id(slot_id)
+	if parsed.is_empty():
+		return -1
+	return parsed["col_0based"] * 2 + parsed["row"]
+
+# Convert a linear pot index (0-based) to a slot ID string.
+# 0 -> "A-1", 1 -> "B-1", 2 -> "A-2", 3 -> "B-2", ...
+static func index_to_slot_id(index: int) -> String:
+	if index < 0:
+		return ""
+	var col = index / 2    # 0-based column
+	var row = index % 2    # 0 = top (A), 1 = bottom (B)
+	return ("A" if row == 0 else "B") + "-" + str(col + 1)
+
+# Get the world (pixel) position for a given slot ID.
+func slot_id_to_position(slot_id: String) -> Vector2:
+	var index = slot_id_to_index(slot_id)
+	if index < 0:
+		push_error("[GameManager] Invalid slot ID: " + slot_id)
+		return Vector2.ZERO
+	var positions = calculate_batch_pot_positions(null, index, 1)
+	return positions[0] if not positions.is_empty() else Vector2.ZERO
+
+# Reverse-lookup: get a slot ID from a world position.
+static func position_to_slot_id(pos: Vector2) -> String:
+	const START_X = 536
+	const START_Y = 166
+	const X_GAP = -16
+	const Y_GAP = 32
+	var col = int(round((pos.x - START_X) / float(X_GAP)))  # 0-based
+	var row = int(round((pos.y - START_Y) / float(Y_GAP)))  # 0 = A, 1 = B
+	if col < 0 or row < 0 or row > 1:
+		return ""
+	return ("A" if row == 0 else "B") + "-" + str(col + 1)
+
+# Get the slot ID of the next free (empty) position in a greenhouse.
+func get_next_free_slot_id(gh_data: Greenhouse) -> String:
+	var result = calculate_next_free_pos(gh_data)
+	if result.has("position"):
+		return position_to_slot_id(result["position"])
+	return "A-1"
+
+# Find the PlantBatch that occupies a given global pot index inside a greenhouse.
+# Accounts for batch_harvest_offsets (already-harvested plants).
+# Returns null if the slot is empty or out of bounds.
+func find_batch_at_index(gh_data: Greenhouse, pot_index: int) -> PlantBatch:
+	if not gh_data or not gh_data.plant_batches:
+		return null
+	var seq_index = 0
+	for batch in gh_data.plant_batches:
+		if batch.assigned_slot_index >= 0:
+			# Pinned batch: only occupies its exact assigned range
+			if pot_index >= batch.assigned_slot_index and pot_index < batch.assigned_slot_index + batch.batch_amount:
+				return batch
+			# Pinned batches do NOT advance the sequential counter
+		else:
+			# Sequential batch: respects harvest offsets
+			var offset = batch_harvest_offsets.get(batch, 0)
+			var visual_start = seq_index + offset
+			var visual_end   = visual_start + batch.batch_amount
+			if pot_index >= visual_start and pot_index < visual_end:
+				return batch
+			seq_index += batch.batch_amount + offset
+	return null
+
+# Convenience: find the batch at a given slot ID string ("A-3", "B-1", ...).
+func find_batch_at_slot(gh_data: Greenhouse, slot_id: String) -> PlantBatch:
+	var index = slot_id_to_index(slot_id)
+	if index < 0:
+		return null
+	return find_batch_at_index(gh_data, index)
 
 # Greenhouse door positions
 const GH_LEFT_DOOR_INSIDE = Vector2(552, 182)   # Inside left greenhouse at y=182
@@ -200,23 +316,28 @@ func calculate_next_plant_position(batch: PlantBatch) -> Dictionary:
 func calculate_next_free_pos(gh_data: Greenhouse) -> Dictionary:
 	if not gh_data:
 		return {}
-		
-	var total_plants = 0
+
+	# Build a set of all occupied pot indices (both sequential and assigned)
+	var occupied: Dictionary = {}
+	var seq_index = 0
 	if gh_data.plant_batches:
 		for b in gh_data.plant_batches:
-			total_plants += b.batch_amount
-			
-	# We also need to account for PENDING arrivals to this greenhouse to avoid stacking
-	# But since we process 1 by 1 and only calculate when the previous is done (idle),
-	# the "current" state should be accurate enough for the *next* move.
-	# However, if we queue multiple, we might have an issue.
-	# But `process_harvest_queue` only runs when idle, so it's serialized.
-	
-	var positions = calculate_batch_pot_positions(null, total_plants, 1)
-	
+			if b.assigned_slot_index >= 0:
+				for k in range(b.batch_amount):
+					occupied[b.assigned_slot_index + k] = true
+			else:
+				for k in range(b.batch_amount):
+					occupied[seq_index + k] = true
+				seq_index += b.batch_amount
+
+	# Find first unoccupied index
+	var next_index = 0
+	while occupied.has(next_index):
+		next_index += 1
+
+	var positions = calculate_batch_pot_positions(null, next_index, 1)
 	if positions.is_empty():
 		return {}
-		
 	return {
 		"position": positions[0],
 		"greenhouse_loc": gh_data.greenhouse_location
@@ -334,14 +455,23 @@ func load_batches_from_greenhouse(gh_data: Greenhouse, resource_path: String):
 				filtered.append(order)
 		active_batch = filtered
 	
-	var pot_index = 0  # Track global pot index across all batches in this greenhouse
+	var pot_index = 0  # Sequential counter — only advances for non-assigned batches
 	var all_positions: Array[Vector2] = []
 	
 	for batch in gh_data.plant_batches:
+		# Determine starting pot index for this batch
+		var start_index: int
+		if batch.assigned_slot_index >= 0:
+			start_index = batch.assigned_slot_index  # Pinned position
+			# Do NOT advance pot_index — assigned batches live outside the sequential flow
+		else:
+			start_index = pot_index
+			pot_index += batch.batch_amount  # Advance only for sequential batches
+		
 		# Pre-calculate all pot positions for this batch
 		var batch_positions = calculate_batch_pot_positions(
-			null,  # greenhouse_loc not needed anymore
-			pot_index,
+			null,
+			start_index,
 			batch.batch_amount
 		)
 		
@@ -356,13 +486,11 @@ func load_batches_from_greenhouse(gh_data: Greenhouse, resource_path: String):
 			"time_left": remaining_time,
 			"origin_loc": gh_data.greenhouse_location if "greenhouse_location" in gh_data else null,
 			"status": "READY" if remaining_time <= 0.0 else "GROWING",
-			"pot_positions": batch_positions,  # ✅ Pre-calculated positions!
-			"batch_resource": batch # Store reference to the actual resource
+			"pot_positions": batch_positions,
+			"batch_resource": batch
 		}
 		active_batch.append(new_order)
 		print("Order Started: ", batch.plant_info.plant_name, " | Time: ", batch.batch_time, " | Positions: ", batch_positions.size())
-		
-		pot_index += batch.batch_amount  # Increment for next batch
 	
 	# Store all positions for this greenhouse by its resource path
 	greenhouse_positions[resource_path] = all_positions
@@ -440,7 +568,8 @@ func get_opposite_greenhouse(greenhouse_location):
 		return Greenhouse.GhLocation.Left
 
 # Queue robot tasks to collect one plant and deliver it
-func queue_plant_collection(pot_pos: Vector2, origin_greenhouse, destination_greenhouse, flowerpot_node: Node, batch_order: Dictionary):
+# Transfer a plant to a specific slot (e.g. "A-3") or to the next free slot if dest_slot_id is empty.
+func queue_plant_collection(pot_pos: Vector2, origin_greenhouse, destination_greenhouse, flowerpot_node: Node, batch_order: Dictionary, dest_slot_id: String = ""):
 	var origin_door_world = get_world_door(origin_greenhouse)
 	var origin_door_inside = get_inside_door(origin_greenhouse)
 	var dest_door_world = get_world_door(destination_greenhouse)
@@ -534,14 +663,49 @@ func queue_plant_collection(pot_pos: Vector2, origin_greenhouse, destination_gre
 		
 	# Calculate destination position
 	var dest_gh_data = gh_left_data if destination_greenhouse == Greenhouse.GhLocation.Left else gh_right_data
-	var dest_result = calculate_next_free_pos(dest_gh_data)
 	var dest_pot_pos = Vector2.ZERO
-	
-	if dest_result.has("position"):
-		dest_pot_pos = dest_result["position"]
+
+	if dest_slot_id != "":
+		# --- Manual slot assignment ---
+		var parsed = parse_slot_id(dest_slot_id)
+		if not parsed.is_empty():
+			dest_pot_pos = slot_id_to_position(dest_slot_id)
+			# Register the required column so greenhouse.gd expands on next load
+			var col_needed: int = parsed["col_1based"]
+			var dest_path = dest_gh_data.resource_path
+			if not min_required_columns.has(dest_path) or min_required_columns[dest_path] < col_needed:
+				min_required_columns[dest_path] = col_needed
+				print("[GameManager] Slot ", dest_slot_id, ": min_required_columns[", dest_path, "] = ", col_needed)
+		else:
+			push_error("[GameManager] Invalid dest_slot_id: " + dest_slot_id)
 	else:
-		print("[GameManager] WARNING: Could not calculate destination position!")
-		
+		# --- Auto: next free position ---
+		var dest_result = calculate_next_free_pos(dest_gh_data)
+		if dest_result.has("position"):
+			dest_pot_pos = dest_result["position"]
+		else:
+			print("[GameManager] WARNING: Could not calculate destination position!")
+
+	# --- Log this transfer ---
+	var _log_source = position_to_slot_id(pot_pos)
+	var _log_dest: String
+	if dest_slot_id != "":
+		_log_dest = dest_slot_id
+	elif dest_pot_pos != Vector2.ZERO:
+		var _resolved = position_to_slot_id(dest_pot_pos)
+		_log_dest = _resolved if _resolved != "" else "Automático"
+	else:
+		_log_dest = "Automático"
+	var _log_plant = batch_order.get("plant_res") as Plant
+	transfer_log.append({
+		"plant_name": _log_plant.plant_name if _log_plant else "?",
+		"plant_icon": _log_plant.plant_icon if _log_plant else null,
+		"source_slot_id": _log_source,
+		"dest_slot_id": _log_dest,
+		"batch_ref": batch_order.get("batch_resource")
+	})
+	print("[GameManager] Logged transfer: ", _log_source, " -> ", _log_dest)
+
 	# Move to destination door (World)
 	RobotManager.queue_move(path_to_dest, "world")
 	
@@ -571,16 +735,19 @@ func queue_plant_collection(pot_pos: Vector2, origin_greenhouse, destination_gre
 		RobotManager.queue_move([dest_door_inside, robot_dest_pos], dest_scene_name)
 		RobotManager.queue_wait(0.5)
 	
+	# Capture dest_target_index before the lambda so it's baked in by value
+	var dest_target_index: int = slot_id_to_index(dest_slot_id) if dest_slot_id != "" else -1
+
 	# Logic to ADD plant to destination AND fill pot visually
 	RobotManager.queue_execute(func():
-		add_plant_to_greenhouse(destination_greenhouse, batch_order["plant_res"])
-		
+		add_plant_to_greenhouse(destination_greenhouse, batch_order["plant_res"], dest_target_index)
+
 		# Visual update: Fill the pot
 		var current_scene = get_tree().current_scene
 		if current_scene.has_method("fill_pot_at"):
 			current_scene.fill_pot_at(dest_pot_pos, batch_order["plant_res"])
-			
-		print("[GameManager] Delivered plant to destination")
+
+		print("[GameManager] Delivered plant to destination (slot_index=", dest_target_index, ")")
 	)
 	
 	# === PHASE 5: Exit Destination (Walk back to door and disappear) ===
@@ -598,6 +765,57 @@ func queue_plant_collection(pot_pos: Vector2, origin_greenhouse, destination_gre
 		)
 		
 		RobotManager.queue_wait(0.5) # Exit animation/teleport wait
+
+# ============================================================
+# High-level transfer API
+# ============================================================
+# Transfer one plant from source_slot_id in the source greenhouse
+# to dest_slot_id in the destination greenhouse.
+# If dest_slot_id is omitted, the next free slot is used.
+# If the destination column does not yet exist, it will be created
+# automatically when the greenhouse scene next loads.
+#
+# Example:
+#   GameManager.queue_plant_transfer(
+#       Greenhouse.GhLocation.Left,  "A-3",
+#       Greenhouse.GhLocation.Right, "B-5")
+#
+func queue_plant_transfer(
+		origin_gh: Greenhouse.GhLocation,
+		source_slot_id: String,
+		dest_gh: Greenhouse.GhLocation,
+		dest_slot_id: String = "") -> void:
+
+	var source_data = gh_left_data if origin_gh == Greenhouse.GhLocation.Left else gh_right_data
+
+	# Validate source slot
+	var source_index = slot_id_to_index(source_slot_id)
+	if source_index < 0:
+		push_error("[GameManager] queue_plant_transfer: invalid source slot '" + source_slot_id + "'")
+		return
+
+	var source_pos = slot_id_to_position(source_slot_id)
+	if source_pos == Vector2.ZERO:
+		push_error("[GameManager] queue_plant_transfer: could not resolve position for '" + source_slot_id + "'")
+		return
+
+	# Find the batch that occupies this slot
+	var target_batch = find_batch_at_index(source_data, source_index)
+	if not target_batch:
+		push_error("[GameManager] queue_plant_transfer: no plant at slot '" + source_slot_id + "' in source greenhouse")
+		return
+
+	print("[GameManager] Transferring '", target_batch.plant_info.plant_name,
+		"' from ", source_slot_id, " -> ", dest_slot_id if dest_slot_id != "" else "<next free>")
+
+	var dummy_order = {
+		"batch_resource": target_batch,
+		"amount": 1,
+		"plant_res": target_batch.plant_info,
+		"origin_loc": origin_gh
+	}
+
+	queue_plant_collection(source_pos, origin_gh, dest_gh, null, dummy_order, dest_slot_id)
 
 # Helper to remove a used position to prevent shifting on reload
 func remove_position_from_greenhouse(resource_path: String, pos_to_remove: Vector2):
@@ -639,59 +857,73 @@ func remove_plant_from_batch(order: Dictionary):
 			batch_harvest_offsets[batch] = 0
 		batch_harvest_offsets[batch] += 1
 		print("[GameManager] Batch offset incr to: ", batch_harvest_offsets[batch])
-		
+
+		# Remove from transfer_log (one entry per pick-up)
+		for _i in range(transfer_log.size() - 1, -1, -1):
+			if transfer_log[_i].get("batch_ref") == batch:
+				transfer_log.remove_at(_i)
+				break
+
 		# DEFER DELETION: Do not remove batch here. 
 		# It will be removed in cleanup_and_reset_greenhouse on scene load.
 		if batch.batch_amount <= 0:
 			print("[GameManager] Batch finished (logically). Waiting for scene reload to delete.")
 
 # Add 1 plant to destination greenhouse (find existing batch or create new)
-func add_plant_to_greenhouse(location, plant_info: Plant):
+# at_slot_index: if >= 0, pins the new plant to that specific pot index.
+# If -1 (default), uses the next free sequential slot.
+func add_plant_to_greenhouse(location, plant_info: Plant, at_slot_index: int = -1):
 	var gh_data = gh_left_data if location == Greenhouse.GhLocation.Left else gh_right_data
-	
-	# Check if a batch with this plant exists
-	var target_batch: PlantBatch = null
-	
+
 	if gh_data.plant_batches == null:
 		gh_data.plant_batches = []
-		
-	for batch in gh_data.plant_batches:
-		if batch.plant_info == plant_info:
-			target_batch = batch
-			break
-	
-	if target_batch:
-		# Increment existing
-		target_batch.batch_amount += 1
-		print("[GameManager] Incremented existing batch for ", plant_info.plant_name, " to ", target_batch.batch_amount)
-	else:
-		# Create new
-		var new_batch = PlantBatch.new()
-		new_batch.plant_info = plant_info
-		new_batch.batch_amount = 1
-		new_batch.batch_time = 0 # Or default?
-		gh_data.plant_batches.append(new_batch)
-		print("[GameManager] Created NEW batch for ", plant_info.plant_name, " amount=1")
-		
-	# --- NEW LOGIC: Calculate position for the added plant ---
+
 	var resource_path = gh_data.resource_path
 	if not greenhouse_positions.has(resource_path):
 		greenhouse_positions[resource_path] = [] as Array[Vector2]
-	
 	var all_positions = greenhouse_positions[resource_path]
-	var new_total_pots = 0
-	for batch in gh_data.plant_batches:
-		new_total_pots += batch.batch_amount
-	
-	# The index for the new plant is total - 1 (since it's 0-indexed)
-	var new_pot_index = new_total_pots - 1
-	var new_positions = calculate_batch_pot_positions(null, new_pot_index, 1)
-	
-	if not new_positions.is_empty():
-		all_positions.append(new_positions[0])
-		print("[GameManager] Added new position ", new_positions[0], " for ", resource_path)
+
+	if at_slot_index >= 0:
+		# --- Pinned placement: create a standalone batch at the exact slot ---
+		var new_batch = PlantBatch.new()
+		new_batch.plant_info = plant_info
+		new_batch.batch_amount = 1
+		new_batch.batch_time = 0
+		new_batch.assigned_slot_index = at_slot_index
+		gh_data.plant_batches.append(new_batch)
+		var slot_pos = calculate_batch_pot_positions(null, at_slot_index, 1)
+		if not slot_pos.is_empty():
+			all_positions.append(slot_pos[0])
+		print("[GameManager] Placed '", plant_info.plant_name, "' at slot index ", at_slot_index)
 	else:
-		print("[GameManager] ERROR: Failed to calculate position for new plant")
+		# --- Sequential placement ---
+		# Compute next free position BEFORE modifying batches
+		var next_free = calculate_next_free_pos(gh_data)
+
+		# Find an existing sequential batch for the same plant to merge into
+		var target_batch: PlantBatch = null
+		for batch in gh_data.plant_batches:
+			if batch.assigned_slot_index < 0 and batch.plant_info == plant_info:
+				target_batch = batch
+				break
+
+		if target_batch:
+			target_batch.batch_amount += 1
+			print("[GameManager] Incremented batch '", plant_info.plant_name, "' to ", target_batch.batch_amount)
+		else:
+			var new_batch = PlantBatch.new()
+			new_batch.plant_info = plant_info
+			new_batch.batch_amount = 1
+			new_batch.batch_time = 0
+			new_batch.assigned_slot_index = -1
+			gh_data.plant_batches.append(new_batch)
+			print("[GameManager] Created batch for '", plant_info.plant_name, "'")
+
+		if next_free.has("position"):
+			all_positions.append(next_free["position"])
+			print("[GameManager] Added position ", next_free["position"], " for ", resource_path)
+		else:
+			print("[GameManager] ERROR: Failed to calculate position for new plant")
 
 func _get_closest_world_node(pos: Vector2) -> String:
 	var start_pos = Vector2(328, 336)

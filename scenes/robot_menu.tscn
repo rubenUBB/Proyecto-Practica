@@ -47,13 +47,16 @@ theme_override_font_sizes/font_size = 20
 text = "Menu Robot"
 horizontal_alignment = 1
 
-[node name="Content" type="VBoxContainer" parent="Control/MarginContainer/VBoxContainer"]
+[node name="Content" type="HBoxContainer" parent="Control/MarginContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/separation = 10
 
 [node name="SlotsScroll" type="ScrollContainer" parent="Control/MarginContainer/VBoxContainer/Content"]
 layout_mode = 2
 size_flags_vertical = 3
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
 
 [node name="Grid" type="GridContainer" parent="Control/MarginContainer/VBoxContainer/Content/SlotsScroll"]
 unique_name_in_owner = true
