@@ -161,6 +161,39 @@ Agregar menu del robot y ajustes de tiempos/limpieza de batches
 - Ajustes de HUD y UI relacionados
 
 ## Commit N°24
+Sistema de identificación de casillas, selector de destino y panel de logs en menú del robot
+
+### Sistema de casillas (A-1, B-1, A-2...)
+- Implementación de nomenclatura de casillas: fila A = superior, fila B = inferior, numeradas de derecha a izquierda desde la puerta.
+- Fórmula de conversión bidireccional entre índice de maceta y slot ID (`parse_slot_id`, `slot_id_to_index`, `index_to_slot_id`, `position_to_slot_id`, `slot_id_to_position`).
+- Adición de `assigned_slot_index` en `PlantBatch` para permitir fijar lotes a casillas específicas.
+- Nueva función `get_next_free_slot_id` y `find_batch_at_slot`.
+- `calculate_next_free_pos` actualizado para respetar casillas fijadas.
+- `check_and_expand_room` en `greenhouse.gd` actualizado para considerar `assigned_slot_index` y `min_required_columns`.
+
+### API de traslado
+- Nueva función `queue_plant_transfer(origin_gh, source_slot_id, dest_gh, dest_slot_id)` como punto de entrada de alto nivel.
+- `queue_plant_collection` extendido con parámetro opcional `dest_slot_id`.
+- `add_plant_to_greenhouse` extendido con parámetro `at_slot_index` para soporte de casilla fija.
+- `transfer_log: Array[Dictionary]` en GameManager para rastrear traslados despachados al robot (incluye `plant_name`, `plant_icon`, `source_slot_id`, `dest_slot_id`, `batch_ref`).
+- Entrada del `transfer_log` eliminada automáticamente al recoger la planta en `remove_plant_from_batch`.
+
+### Selector de casilla específica en menú del robot
+- Menú contextual con dos opciones: "Trasladar (primer espacio libre)" y "Trasladar a casilla específica...".
+- Panel de selección con botones de fila (A/B) y SpinBox de columna, validación en tiempo real y estado visible de la casilla destino.
+- Flujo "pendiente primero": confirmar el selector no despacha al robot sino que almacena en `pending_specific_slots`; el despacho ocurre al presionar Aceptar.
+- `_update_picker_status` bloquea casillas ya ocupadas o ya reservadas en `pending_specific_slots`.
+
+### Panel de logs de traslados
+- Columna derecha en el menú del robot con lista compacta de traslados (fuente 10px, íconos 14×14).
+- Función `_rebuild_log_list()` reconstruye la lista en tiempo real tras cada cambio de estado.
+- Plantas ya despachadas al robot omitidas del grid de casillas y mostradas solo en los logs.
+- Estados visuales: **Pendiente** (naranja, aún no aceptado), **Despachado** (azul, robot en camino), **Madura ✓** (verde), **X sem.** (amarillo).
+- Logs ordenados: despachados primero, luego pendientes, luego sin marcar; dentro de cada grupo, menor tiempo restante arriba.
+
+### Comportamiento del botón Aceptar
+- Al presionar Aceptar ya no se cierra el menú; en su lugar se despachan los traslados, se reconstruye el grid (ocultando las casillas enviadas) y se actualizan los logs.
+- El menú permanece abierto para permitir encolar más traslados en la misma sesión.
 Implementación de sistema de transporte visual en el robot
 
 - Se añadió un componente visual `Flowerpot` a la escena del robot.

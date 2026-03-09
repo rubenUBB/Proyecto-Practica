@@ -108,12 +108,29 @@ func _ready() -> void:
 				pos_index += 1
 
 func check_and_expand_room(total_pots: int):
-	var columns_needed = ceil(total_pots / 2.0)
-	
+	var columns_from_pots = ceil(total_pots / 2.0)
+
+	# Check if any pinned (assigned) batch requires more columns than sequential fill would
+	var columns_from_assigned = 0
+	if gh_data and gh_data.plant_batches:
+		for batch in gh_data.plant_batches:
+			if batch.assigned_slot_index >= 0:
+				var last_index = batch.assigned_slot_index + batch.batch_amount - 1
+				var col_needed = last_index / 2 + 1  # 1-based column count
+				columns_from_assigned = max(columns_from_assigned, col_needed)
+
+	# Also respect manual slot reservations from GameManager (e.g. in-flight transfers)
+	var manual_min_cols: int = 0
+	if gh_data and gh_data.resource_path != "":
+		manual_min_cols = GameManager.min_required_columns.get(gh_data.resource_path, 0)
+
+	var columns_needed = max(max(columns_from_pots, columns_from_assigned), manual_min_cols)
+
 	if columns_needed > DEFAULT_COLUMNS:
 		var extra_cols = (columns_needed - DEFAULT_COLUMNS) + 1
-		
-		print("Expanding room by ", extra_cols, " columns (Source X: ", EDGE_COLUMN_X, ")")
+		print("Expanding room by ", extra_cols, " columns (auto=", columns_from_pots,
+			", assigned=", columns_from_assigned, ", manual_min=", manual_min_cols,
+			", Source X: ", EDGE_COLUMN_X, ")")
 		expand_tilemaps(extra_cols)
 
 func expand_tilemaps(extra_columns: int):
