@@ -194,3 +194,11 @@ Sistema de identificación de casillas, selector de destino y panel de logs en m
 ### Comportamiento del botón Aceptar
 - Al presionar Aceptar ya no se cierra el menú; en su lugar se despachan los traslados, se reconstruye el grid (ocultando las casillas enviadas) y se actualizan los logs.
 - El menú permanece abierto para permitir encolar más traslados en la misma sesión.
+Implementación de sistema de transporte visual en el robot
+
+- Se añadió un componente visual `Flowerpot` a la escena del robot.
+- El robot ahora muestra de forma persistente una maceta sobre su cabeza.
+- Al recoger una planta en el invernadero de origen, la planta (sprite) correspondiente aparece dentro de la maceta del robot.
+- Al entregar la planta en el invernadero de destino, la planta desaparece de la maceta del robot.
+- Integración de estado persistente de `carried_plant` en `RobotManager` para evitar que la planta visual desaparezca durante las transiciones entre escenas (World <-> Greenhouse).
+- Se añadieron variables exportadas `carrying_pot_offset` y `carrying_pot_z_index` al robot para permitir ajustes finos de posicionamiento desde el editor.
