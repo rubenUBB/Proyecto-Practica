@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Greenhouse" load_steps=5 format=3 uid="uid://bf2qwcujy67a0"]
+[gd_resource type="Resource" script_class="Greenhouse" load_steps=5 format=3 uid="uid://u4gegjc3lhis"]
 
 [ext_resource type="Script" uid="uid://bauctt6cw6n7a" path="res://resources/PlantBatch/PlantBatch.gd" id="1_q0vwc"]
 [ext_resource type="Script" uid="uid://tj2ugcwhfn8c" path="res://resources/Greenhouse/Greenhouse.gd" id="2_2au7m"]
