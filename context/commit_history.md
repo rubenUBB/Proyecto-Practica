@@ -230,3 +230,19 @@ Pantalla de selección de modo y soporte para robot real
 ### Botón volver al menú principal en simulación
 - Agregado botón **← Menú Principal** al HUD del modo simulación.
 - Al presionarlo, oculta el HUD y navega a `main_menu.tscn`.
+
+## Commit N°26
+Comunicación UDP con robot real
+
+### Nuevo autoload `UDPClient` (`global scripts/udp_client.gd`)
+- Gestiona el envío de comandos al robot real mediante el protocolo UDP.
+- Variables configurables `target_ip` y `target_port` (valores por defecto: `192.168.1.100:5005`).
+- Función `send_transfer(source_slot_id, dest_slot_id)`: convierte el formato interno de casillas (`A-1`, `B-12`) al formato de wire (`A01`, `B12`) y envía el paquete.
+- Formato del mensaje: `"[origen]:[destino]"`, por ejemplo `"A01:B03"`.
+- Registrado como autoload en `project.godot`.
+
+### Integración en `GameManager.queue_plant_transfer`
+- Al despachar un traslado en modo `REAL_ROBOT`, se llama a `UDPClient.send_transfer` en vez de mover el robot simulado.
+- Si no se especificó casilla de destino, se resuelve automáticamente con `get_next_free_slot_id`.
+- El traslado se registra en `transfer_log` para que la UI lo refleje igualmente.
+- En modo `SIMULATION` el comportamiento es idéntico al anterior (sin cambios).

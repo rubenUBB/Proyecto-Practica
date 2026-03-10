@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 RobotManager="*res://global scripts/robot_manager.gd"
 GameManager="*res://global scripts/game_manager.gd"
 HUD="*res://scenes/hud.tscn"
+UDPClient="*res://global scripts/udp_client.gd"
 
 [display]
 

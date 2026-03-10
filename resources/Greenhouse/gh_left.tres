@@ -1,8 +1,16 @@
-[gd_resource type="Resource" script_class="Greenhouse" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Greenhouse" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://resources/PlantBatch/PlantBatch.gd" id="1_q0vwc"]
 [ext_resource type="Script" path="res://resources/Greenhouse/Greenhouse.gd" id="2_2au7m"]
+[ext_resource type="Resource" path="res://resources/Plant/carrot.tres" id="2_kkts7"]
+
+[sub_resource type="Resource" id="Resource_hgd4v"]
+script = ExtResource("1_q0vwc")
+plant_info = ExtResource("2_kkts7")
+batch_amount = 1
+batch_time = 10
 
 [resource]
 script = ExtResource("2_2au7m")
+plant_batches = Array[ExtResource("1_q0vwc")]([SubResource("Resource_hgd4v")])
 metadata/_custom_type_script = "uid://tj2ugcwhfn8c"
