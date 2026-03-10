@@ -51,6 +51,14 @@ theme_override_colors/font_color = Color(1, 0.447059, 0.447059, 1)
 theme_override_font_sizes/font_size = 12
 text = "Reiniciar"
 
+[node name="MainMenuButton" type="Button" parent="Control/MarginContainer/ButtonsContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 25)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "\u2190 Men\u00fa Principal"
+
 [connection signal="pressed" from="Control/MarginContainer/ButtonsContainer/OpenInventoryButton" to="." method="_on_open_inventory_button_pressed"]
 [connection signal="pressed" from="Control/MarginContainer/ButtonsContainer/OpenRobotMenuButton" to="." method="_on_open_robot_menu_button_pressed"]
 [connection signal="pressed" from="Control/MarginContainer/ButtonsContainer/ResetButton" to="." method="_on_reset_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/ButtonsContainer/MainMenuButton" to="." method="_on_main_menu_button_pressed"]

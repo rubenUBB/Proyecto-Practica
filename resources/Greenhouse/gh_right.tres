@@ -1,29 +1,19 @@
-[gd_resource type="Resource" script_class="Greenhouse" load_steps=7 format=3 uid="uid://ddkg64uf3oruo"]
+[gd_resource type="Resource" script_class="Greenhouse" load_steps=7 format=3]
 
-[ext_resource type="Script" uid="uid://bauctt6cw6n7a" path="res://resources/PlantBatch/PlantBatch.gd" id="1_gxxl0"]
-[ext_resource type="Script" uid="uid://tj2ugcwhfn8c" path="res://resources/Greenhouse/Greenhouse.gd" id="2_yuuwh"]
-[ext_resource type="Resource" uid="uid://de1g4f5q1smk3" path="res://resources/Plant/tomato.tres" id="3_3t6b2"]
-[ext_resource type="Resource" uid="uid://c727b7uf0wf6t" path="res://resources/Plant/carrot.tres" id="3_u1ivr"]
+[ext_resource type="Script" path="res://resources/PlantBatch/PlantBatch.gd" id="1_gxxl0"]
+[ext_resource type="Script" path="res://resources/Greenhouse/Greenhouse.gd" id="2_yuuwh"]
+[ext_resource type="Resource" path="res://resources/Plant/tomato.tres" id="3_3t6b2"]
+[ext_resource type="Resource" path="res://resources/Plant/carrot.tres" id="3_u1ivr"]
 
 [sub_resource type="Resource" id="Resource_3t6b2"]
 script = ExtResource("1_gxxl0")
 plant_info = ExtResource("3_u1ivr")
-batch_amount = 11
+batch_amount = 17
 
 [sub_resource type="Resource" id="Resource_u1ivr"]
 script = ExtResource("1_gxxl0")
 plant_info = ExtResource("3_3t6b2")
 batch_amount = 7
-
-[sub_resource type="Resource" id="Resource_xgoph"]
-script = ExtResource("1_gxxl0")
-plant_info = ExtResource("3_u1ivr")
-batch_amount = 1
-
-[sub_resource type="Resource" id="Resource_x8xen"]
-script = ExtResource("1_gxxl0")
-plant_info = ExtResource("3_3t6b2")
-batch_amount = 1
 
 [resource]
 script = ExtResource("2_yuuwh")
