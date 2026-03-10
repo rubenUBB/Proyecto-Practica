@@ -1,0 +1,125 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/real_robot_mode.gd" id="1_rrm"]
+
+[node name="RealRobotMode" type="CanvasLayer"]
+script = ExtResource("1_rrm")
+
+[node name="BG" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0886, 0.0886, 0.0886, 1)
+mouse_filter = 2
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 12
+
+[node name="MainPanel" type="VBoxContainer" parent="Control/MarginContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Control/MarginContainer/MainPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="Control/MarginContainer/MainPanel/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Modo Robot Real"
+
+[node name="BackButton" type="Button" parent="Control/MarginContainer/MainPanel/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "← Menú Principal"
+
+[node name="HSep" type="HSeparator" parent="Control/MarginContainer/MainPanel"]
+layout_mode = 2
+
+[node name="Content" type="HBoxContainer" parent="Control/MarginContainer/MainPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="LeftPanel" type="VBoxContainer" parent="Control/MarginContainer/MainPanel/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 0)
+theme_override_constants/separation = 8
+
+[node name="ControlLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+modulate = Color(0.6, 0.85, 1.0, 1)
+text = "PANEL DE CONTROL"
+
+[node name="HSepLeft" type="HSeparator" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+
+[node name="InventoryButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+theme_override_font_sizes/font_size = 13
+text = "Gestión Invernaderos"
+
+[node name="RobotMenuButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+theme_override_font_sizes/font_size = 13
+text = "Menú Robot"
+
+[node name="Spacer" type="Control" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VSep" type="VSeparator" parent="Control/MarginContainer/MainPanel/Content"]
+layout_mode = 2
+
+[node name="RightPanel" type="VBoxContainer" parent="Control/MarginContainer/MainPanel/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="UDPLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+modulate = Color(0.6, 0.85, 1.0, 1)
+text = "CONEXIÓN UDP"
+
+[node name="HSepRight" type="HSeparator" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+
+[node name="PlaceholderLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+modulate = Color(0.55, 0.55, 0.55, 1)
+autowrap_mode = 3
+text = "Próximamente: configuración de conexión UDP con el robot real.
+
+Aquí se podrá definir la IP y puerto del robot, enviar comandos de traslado y recibir confirmaciones de estado."
+
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Header/BackButton" to="." method="_on_back_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/InventoryButton" to="." method="_on_inventory_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/RobotMenuButton" to="." method="_on_robot_menu_button_pressed"]

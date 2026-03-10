@@ -32,8 +32,8 @@ func show_robot_menu() -> void:
 	menu.tree_exited.connect(_on_menu_closed)
 
 func _on_reset_button_pressed() -> void:
-	_clear_gh("res://resources/Greenhouse/gh_left.tres")
-	_clear_gh("res://resources/Greenhouse/gh_right.tres")
+	_clear_gh(GameManager.gh_left_data.resource_path)
+	_clear_gh(GameManager.gh_right_data.resource_path)
 	print("Progreso reiniciado: Invernaderos vaciados.")
 	
 	# Optional: If the inventory is open, we might want to refresh it or close it.
@@ -50,3 +50,7 @@ func _clear_gh(path: String):
 
 func _on_menu_closed():
 	buttons_container.show()
+
+func _on_main_menu_button_pressed() -> void:
+	HUD.visible = false
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

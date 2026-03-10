@@ -1,9 +1,36 @@
 extends Node
 
+enum AppMode { SIMULATION, REAL_ROBOT }
+
+var app_mode: AppMode = AppMode.SIMULATION
+
+const GH_LEFT_SIM_PATH  = "res://resources/Greenhouse/gh_left.tres"
+const GH_RIGHT_SIM_PATH = "res://resources/Greenhouse/gh_right.tres"
+const GH_LEFT_REAL_PATH  = "res://resources/Greenhouse/gh_left_real.tres"
+const GH_RIGHT_REAL_PATH = "res://resources/Greenhouse/gh_right_real.tres"
+
 var plants: Array = []
 
-@export var gh_left_data = preload("res://resources/Greenhouse/gh_left.tres")
-@export var gh_right_data = preload("res://resources/Greenhouse/gh_right.tres")
+var gh_left_data: Greenhouse = preload("res://resources/Greenhouse/gh_left.tres")
+var gh_right_data: Greenhouse = preload("res://resources/Greenhouse/gh_right.tres")
+
+# Call this before changing scene to switch between simulation and real-robot data.
+func switch_mode(new_mode: AppMode) -> void:
+	app_mode = new_mode
+	# Reset session state that is mode-specific
+	active_batch.clear()
+	batch_harvest_offsets.clear()
+	transfer_log.clear()
+	min_required_columns.clear()
+	greenhouse_positions.clear()
+	if app_mode == AppMode.SIMULATION:
+		gh_left_data  = load(GH_LEFT_SIM_PATH)
+		gh_right_data = load(GH_RIGHT_SIM_PATH)
+	else:
+		gh_left_data  = load(GH_LEFT_REAL_PATH)
+		gh_right_data = load(GH_RIGHT_REAL_PATH)
+	load_batches_from_greenhouse(gh_left_data,  gh_left_data.resource_path)
+	load_batches_from_greenhouse(gh_right_data, gh_right_data.resource_path)
 
 var active_batch: Array[Dictionary] = []
 
@@ -194,15 +221,9 @@ var gh_straigt_path_back: Array[Vector2] = [
 ]
 
 func _ready() -> void:
-	# Load BOTH greenhouses and calculate positions at startup
-	load_batches_from_greenhouse(gh_left_data, gh_left_data.resource_path)
+	# Initial load for simulation mode (default)
+	load_batches_from_greenhouse(gh_left_data,  gh_left_data.resource_path)
 	load_batches_from_greenhouse(gh_right_data, gh_right_data.resource_path)
-	
-	for plant in gh_left_data.plant_batches:
-		print("Plant: ", plant.plant_info.plant_name)
-		print("Amount: ", plant.batch_amount, " of ", plant.plant_info.plant_name)
-		print("Time: ", plant.batch_time, " seconds")
-		print()
 
 func _process(delta: float) -> void:
 	for i in range(active_batch.size() - 1, -1, -1):
@@ -814,6 +835,20 @@ func queue_plant_transfer(
 
 	print("[GameManager] Transferring '", target_batch.plant_info.plant_name,
 		"' from ", source_slot_id, " -> ", dest_slot_id if dest_slot_id != "" else "<next free>")
+
+	# In real robot mode, send the UDP command and skip the simulation.
+	if app_mode == AppMode.REAL_ROBOT:
+		var effective_dest = dest_slot_id if dest_slot_id != "" else get_next_free_slot_id(gh_right_data)
+		UDPClient.send_transfer(source_slot_id, effective_dest)
+		# Log the transfer so the UI reflects it.
+		transfer_log.append({
+			"plant_name": target_batch.plant_info.plant_name,
+			"plant_icon": target_batch.plant_info.plant_icon,
+			"source_slot_id": source_slot_id,
+			"dest_slot_id": effective_dest,
+			"batch_ref": target_batch
+		})
+		return
 
 	var dummy_order = {
 		"batch_resource": target_batch,
