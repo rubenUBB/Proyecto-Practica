@@ -836,6 +836,20 @@ func queue_plant_transfer(
 	print("[GameManager] Transferring '", target_batch.plant_info.plant_name,
 		"' from ", source_slot_id, " -> ", dest_slot_id if dest_slot_id != "" else "<next free>")
 
+	# In real robot mode, send the UDP command and skip the simulation.
+	if app_mode == AppMode.REAL_ROBOT:
+		var effective_dest = dest_slot_id if dest_slot_id != "" else get_next_free_slot_id(gh_right_data)
+		UDPClient.send_transfer(source_slot_id, effective_dest)
+		# Log the transfer so the UI reflects it.
+		transfer_log.append({
+			"plant_name": target_batch.plant_info.plant_name,
+			"plant_icon": target_batch.plant_info.plant_icon,
+			"source_slot_id": source_slot_id,
+			"dest_slot_id": effective_dest,
+			"batch_ref": target_batch
+		})
+		return
+
 	var dummy_order = {
 		"batch_resource": target_batch,
 		"amount": 1,
