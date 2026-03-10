@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="Greenhouse" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/PlantBatch/PlantBatch.gd" id="1_7xwm5"]
+[ext_resource type="Script" path="res://resources/Greenhouse/Greenhouse.gd" id="1_ghrr"]
+
+[resource]
+script = ExtResource("1_ghrr")

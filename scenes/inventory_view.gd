@@ -6,14 +6,17 @@ extends CanvasLayer
 
 const BATCH_ROW_SCENE = preload("res://scenes/inventory_batch_row.tscn")
 const PLANTING_ROW_SCENE = preload("res://scenes/inventory_planting_row.tscn")
-const GH_LEFT_PATH = "res://resources/Greenhouse/gh_left.tres"
-const GH_RIGHT_PATH = "res://resources/Greenhouse/gh_right.tres"
+
+func _gh_left_path() -> String:
+	return GameManager.gh_left_data.resource_path
+
+func _gh_right_path() -> String:
+	return GameManager.gh_right_data.resource_path
 
 func _ready() -> void:
 	control.modulate.a = 0
 	var tween = create_tween()
 	tween.tween_property(control, "modulate:a", 1.0, 0.3)
-	
 	load_data()
 
 func _on_new_plant_button_pressed() -> void:
@@ -22,10 +25,10 @@ func _on_new_plant_button_pressed() -> void:
 
 
 func load_data():
-	_cleanup_empty_batches(GH_LEFT_PATH)
-	_cleanup_empty_batches(GH_RIGHT_PATH)
-	_fill_list(GH_LEFT_PATH, left_list, true)
-	_fill_list(GH_RIGHT_PATH, right_list, false)
+	_cleanup_empty_batches(_gh_left_path())
+	_cleanup_empty_batches(_gh_right_path())
+	_fill_list(_gh_left_path(), left_list, true)
+	_fill_list(_gh_right_path(), right_list, false)
 
 func _cleanup_empty_batches(path: String):
 	var gh = load(path) as Greenhouse
@@ -47,8 +50,8 @@ func _fill_list(path: String, container: VBoxContainer, is_left: bool):
 		row.setup(batch, is_left)
 
 func _on_save_button_pressed() -> void:
-	_save_greenhouse(GH_LEFT_PATH, left_list)
-	_save_greenhouse(GH_RIGHT_PATH, right_list)
+	_save_greenhouse(_gh_left_path(), left_list)
+	_save_greenhouse(_gh_right_path(), right_list)
 	print("Cambios guardados exitosamente.")
 	close_view()
 

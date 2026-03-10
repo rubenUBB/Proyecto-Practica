@@ -202,3 +202,31 @@ Implementación de sistema de transporte visual en el robot
 - Al entregar la planta en el invernadero de destino, la planta desaparece de la maceta del robot.
 - Integración de estado persistente de `carried_plant` en `RobotManager` para evitar que la planta visual desaparezca durante las transiciones entre escenas (World <-> Greenhouse).
 - Se añadieron variables exportadas `carrying_pot_offset` y `carrying_pot_z_index` al robot para permitir ajustes finos de posicionamiento desde el editor.
+
+## Commit N°25
+Pantalla de selección de modo y soporte para robot real
+
+### Menú principal
+- Nueva escena inicial `main_menu.tscn` reemplaza a `world.tscn` como punto de entrada del proyecto.
+- Dos botones: **Simulación** (entra al juego como antes) y **Robot Real** (entra al panel de control del robot real).
+
+### Modo Robot Real (`real_robot_mode.tscn`)
+- Panel izquierdo con botones **Gestión Invernaderos** y **Menú Robot** — instancian las mismas escenas que el modo simulación.
+- Los menús se abren añadiéndose al `root` del árbol de escenas para evitar problemas de coordenadas con `CanvasLayer` anidados.
+- Panel derecho con placeholder de **Conexión UDP** preparado para la futura comunicación con el robot físico.
+- Botón **← Menú Principal** para volver al selector de modo.
+
+### Sistema de modos en GameManager
+- Nuevo `enum AppMode { SIMULATION, REAL_ROBOT }` y variable `app_mode`.
+- Función `switch_mode(new_mode)`: intercambia los recursos activos de invernadero, limpia el estado de sesión (batches, transfer_log, offsets) y recarga los datos del modo correspondiente.
+- Modo simulación usa `gh_left.tres` / `gh_right.tres`; modo robot real usa `gh_left_real.tres` / `gh_right_real.tres` (recursos independientes y persistentes).
+- `switch_mode` es llamado desde el menú principal antes de cargar cada escena.
+
+### Separación de datos por modo
+- Creados recursos vacíos `gh_left_real.tres` y `gh_right_real.tres` para el modo robot real.
+- `inventory_view.gd` actualizado para leer el path de `GameManager.gh_left_data.resource_path` / `gh_right_data.resource_path` en vez de constantes hardcodeadas, garantizando que siempre opere sobre los datos del modo activo.
+- Reset del HUD (`hud.gd`) también actualizado para usar los paths dinámicos.
+
+### Botón volver al menú principal en simulación
+- Agregado botón **← Menú Principal** al HUD del modo simulación.
+- Al presionarlo, oculta el HUD y navega a `main_menu.tscn`.
