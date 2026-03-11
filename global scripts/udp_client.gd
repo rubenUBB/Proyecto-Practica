@@ -1,8 +1,8 @@
 extends Node
 
 # UDP configuration — adjust IP and port to match the real robot.
-var target_ip: String = "192.168.1.100"
-var target_port: int = 5005
+var target_ip: String = "10.125.164.158"
+var target_port: int = 4242
 
 var _socket: PacketPeerUDP = null
 
