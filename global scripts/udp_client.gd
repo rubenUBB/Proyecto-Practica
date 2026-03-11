@@ -1,13 +1,28 @@
 extends Node
 
-# UDP configuration — adjust IP and port to match the real robot.
-var target_ip: String = "10.125.164.158"
-var target_port: int = 4242
+const CONFIG_PATH = "user://udp_config.cfg"
+const CONFIG_SECTION = "udp"
+
+var target_ip: String = "192.168.1.100"
+var target_port: int = 5005
 
 var _socket: PacketPeerUDP = null
 
 func _ready() -> void:
 	_socket = PacketPeerUDP.new()
+	_load_config()
+
+func _load_config() -> void:
+	var cfg = ConfigFile.new()
+	if cfg.load(CONFIG_PATH) == OK:
+		target_ip   = cfg.get_value(CONFIG_SECTION, "ip",   target_ip)
+		target_port = cfg.get_value(CONFIG_SECTION, "port", target_port)
+
+func save_config() -> void:
+	var cfg = ConfigFile.new()
+	cfg.set_value(CONFIG_SECTION, "ip",   target_ip)
+	cfg.set_value(CONFIG_SECTION, "port", target_port)
+	cfg.save(CONFIG_PATH)
 
 # Send a transfer command to the real robot.
 # slot_ids must be in "A-1" / "B-3" format (as used internally).

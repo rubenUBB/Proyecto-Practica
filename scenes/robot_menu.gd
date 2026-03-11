@@ -49,6 +49,9 @@ func _ready() -> void:
 	accept_button.pressed.connect(_on_accept_button_pressed)
 	close_button.pressed.connect(_on_close_button_pressed)
 
+	if GameManager.app_mode == GameManager.AppMode.REAL_ROBOT:
+		accept_button.text = "ENVIAR"
+
 	_build_grid()
 	_build_log()
 
@@ -131,19 +134,14 @@ func _on_context_menu_id_pressed(id: int) -> void:
 			_show_slot_picker(context_slot)
 
 func _on_accept_button_pressed() -> void:
-	# Auto transfers
+	# Auto transfers — route through queue_plant_transfer so UDP is sent in real mode
 	for slot in pending_slots:
-		var order = {
-			"batch_resource": slot.batch_ref,
-			"plant_res": slot.plant_info,
-			"amount": 1
-		}
-		GameManager.queue_plant_collection(
-			slot.pot_pos,
+		var source_slot_id = GameManager.position_to_slot_id(slot.pot_pos)
+		GameManager.queue_plant_transfer(
 			Greenhouse.GhLocation.Left,
+			source_slot_id,
 			Greenhouse.GhLocation.Right,
-			null,
-			order
+			""   # empty = next free slot
 		)
 
 	# Manual specific-slot transfers
