@@ -224,6 +224,10 @@ func _ready() -> void:
 	# Initial load for simulation mode (default)
 	load_batches_from_greenhouse(gh_left_data,  gh_left_data.resource_path)
 	load_batches_from_greenhouse(gh_right_data, gh_right_data.resource_path)
+	# Connect UDPClient signals to update transfer_log from protocol events
+	UDPClient.task_done.connect(_on_robot_task_done)
+	UDPClient.task_error.connect(_on_robot_task_error)
+	UDPClient.connection_error.connect(_on_robot_connection_error)
 
 func _process(delta: float) -> void:
 	for i in range(active_batch.size() - 1, -1, -1):
@@ -404,6 +408,31 @@ func cleanup_and_reset_greenhouse(gh_data: Greenhouse):
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("right_click"):
 		test3()
+
+# ============================================================
+# UDPClient signal handlers (real robot mode)
+# ============================================================
+func _on_robot_task_done(cmd_id: int) -> void:
+	# Remove the completed task from transfer_log
+	for i in range(transfer_log.size() - 1, -1, -1):
+		if transfer_log[i].get("cmd_id") == cmd_id:
+			transfer_log.remove_at(i)
+			break
+
+func _on_robot_task_error(cmd_id: int, reason: String) -> void:
+	# Mark the task as failed so the UI can show it
+	for entry in transfer_log:
+		if entry.get("cmd_id") == cmd_id:
+			entry["status"] = "error"
+			entry["error_reason"] = reason
+			break
+
+func _on_robot_connection_error(cmd_id: int) -> void:
+	for entry in transfer_log:
+		if entry.get("cmd_id") == cmd_id:
+			entry["status"] = "error"
+			entry["error_reason"] = "sin_conexion"
+			break
 
 func test():
 	RobotManager.queue_move(start_to_gh_right, "world")
@@ -836,17 +865,18 @@ func queue_plant_transfer(
 	print("[GameManager] Transferring '", target_batch.plant_info.plant_name,
 		"' from ", source_slot_id, " -> ", dest_slot_id if dest_slot_id != "" else "<next free>")
 
-	# In real robot mode, send the UDP command and skip the simulation.
+	# In real robot mode, enqueue the UDP command and skip the simulation.
 	if app_mode == AppMode.REAL_ROBOT:
 		var effective_dest = dest_slot_id if dest_slot_id != "" else get_next_free_slot_id(gh_right_data)
-		UDPClient.send_transfer(source_slot_id, effective_dest)
-		# Log the transfer so the UI reflects it.
+		var cmd_id = UDPClient.enqueue_transfer(source_slot_id, effective_dest)
 		transfer_log.append({
-			"plant_name": target_batch.plant_info.plant_name,
-			"plant_icon": target_batch.plant_info.plant_icon,
+			"plant_name":    target_batch.plant_info.plant_name,
+			"plant_icon":    target_batch.plant_info.plant_icon,
 			"source_slot_id": source_slot_id,
-			"dest_slot_id": effective_dest,
-			"batch_ref": target_batch
+			"dest_slot_id":   effective_dest,
+			"batch_ref":      target_batch,
+			"cmd_id":         cmd_id,
+			"status":         "queued"
 		})
 		return
 
