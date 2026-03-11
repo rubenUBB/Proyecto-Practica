@@ -266,3 +266,30 @@ Correcciones y mejoras al sistema UDP del modo robot real
 
 ### Botón del menú robot en modo real
 - En modo `REAL_ROBOT` el texto del botón principal cambia de **"ACEPTAR"** a **"ENVIAR"**.
+
+## Commit N°28
+Protocolo UDP completo con máquina de estados, cola de tareas y UI de estado
+
+### `udp_client.gd` — reescritura completa
+- **Máquina de estados**: `IDLE → WAITING_ACK → WAITING_DONE → IDLE` (o error).
+- **Cola de tareas** (`task_queue`): los traslados se encolan y se procesan de uno en uno.
+- **ACK con reintentos**: timeout de 3 s, máximo 3 intentos → emite `connection_error`.
+- **DONE con timeout**: 60 s esperando confirmación de tarea completada → emite `task_error("timeout")`.
+- **Manejo de ERR**: el robot puede responder `ERR:<id>:<motivo>` → emite `task_error(id, motivo)`.
+- **Parada de emergencia** (`send_stop()`): envía `"STOP"`, limpia cola y resetea estado.
+- **Dos sockets** separados: `_send_socket` (envío) + `_listen_socket` (recepción en `listen_port`).
+- **Señales**: `ack_received`, `task_done`, `task_error`, `connection_error`, `queue_changed`.
+- **API pública**: `enqueue_transfer()`, `clear_queue()`, `retry_current_task()`, `send_stop()`, `restart_listen()`, `save_config()`.
+- Eliminado `send_transfer()` y la función `_to_wire()` duplicada del código anterior.
+
+### `game_manager.gd`
+- `_ready()`: conecta señales `task_done`, `task_error`, `connection_error` de `UDPClient`.
+- `queue_plant_transfer` (modo REAL_ROBOT): usa `enqueue_transfer()` en lugar de `send_transfer()`; añade `cmd_id` y `status: "queued"` al `transfer_log`.
+- Nuevos handlers: `_on_robot_task_done` elimina la entrada del log; `_on_robot_task_error` / `_on_robot_connection_error` marcan `status: "error"` con motivo.
+
+### `real_robot_mode.gd` / `real_robot_mode.tscn`
+- Nuevo campo **Puerto escucha** (ListenPortInput): permite cambiar el puerto UDP de recepción; al aplicar llama `UDPClient.restart_listen()`.
+- **Estado actual** (StateValue): muestra `IDLE / ESPERANDO ACK / ESPERANDO DONE` en tiempo real, conectado a `queue_changed`.
+- **En cola** (QueueValue): número de tareas pendientes.
+- **Botón PARADA DE EMERGENCIA**: llama `UDPClient.send_stop()` e informa al usuario.
+- `_update_status_label()` ahora muestra IP, puerto de envío y puerto de escucha.

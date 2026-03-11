@@ -151,13 +151,76 @@ custom_minimum_size = Vector2(0, 32)
 theme_override_font_sizes/font_size = 12
 text = "Aplicar"
 
+[node name="ListenPortRow" type="HBoxContainer" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ListenPortLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/ListenPortRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(90, 0)
+theme_override_font_sizes/font_size = 12
+text = "Puerto escucha:"
+
+[node name="ListenPortInput" type="LineEdit" parent="Control/MarginContainer/MainPanel/Content/RightPanel/ListenPortRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+placeholder_text = "5006"
+
+[node name="HSepStatus" type="HSeparator" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+
+[node name="StateRow" type="HBoxContainer" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StateLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/StateRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Estado:"
+
+[node name="StateValue" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/StateRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "IDLE"
+
+[node name="QueueRow" type="HBoxContainer" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="QueueLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/QueueRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "En cola:"
+
+[node name="QueueValue" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/QueueRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "0"
+
 [node name="ConnectionStatus" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = ""
 
+[node name="Spacer" type="Control" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="StopButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
+text = "⬛ PARADA DE EMERGENCIA"
+
 [connection signal="pressed" from="Control/MarginContainer/MainPanel/Header/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/InventoryButton" to="." method="_on_inventory_button_pressed"]
 [connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/RobotMenuButton" to="." method="_on_robot_menu_button_pressed"]
 [connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/RightPanel/ApplyButton" to="." method="_on_apply_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/RightPanel/StopButton" to="." method="_on_stop_button_pressed"]
