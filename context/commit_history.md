@@ -246,3 +246,23 @@ Comunicación UDP con robot real
 - Si no se especificó casilla de destino, se resuelve automáticamente con `get_next_free_slot_id`.
 - El traslado se registra en `transfer_log` para que la UI lo refleje igualmente.
 - En modo `SIMULATION` el comportamiento es idéntico al anterior (sin cambios).
+
+## Commit N°27
+Correcciones y mejoras al sistema UDP del modo robot real
+
+### Corrección: traslados automáticos no enviaban mensaje UDP
+- Los traslados automáticos ("primer espacio libre") llamaban directamente a `queue_plant_collection`, saltando `queue_plant_transfer` y por tanto nunca enviaban el mensaje UDP.
+- Corregido en `robot_menu.gd`: ahora ambos flujos (automático y específico) van por `queue_plant_transfer`, que es el punto único de despacho.
+
+### Configuración de IP/Puerto en la UI del modo real
+- Reemplazado el placeholder de "Próximamente" por campos funcionales en el panel derecho de `real_robot_mode.tscn`.
+- Campo **IP** (LineEdit) y campo **Puerto** (LineEdit) con valores pre-rellenados desde `UDPClient`.
+- Botón **Aplicar** con validación: rechaza IP vacía o puerto fuera del rango 1-65535, muestra estado en rojo/verde.
+
+### Persistencia de IP y Puerto (`udp_client.gd`)
+- Al iniciar, `UDPClient` carga `user://udp_config.cfg` si existe, restaurando la última configuración guardada.
+- Al presionar Aplicar, se llama `UDPClient.save_config()` que persiste los valores en `user://udp_config.cfg`.
+- Los valores sobreviven a reinicios del proyecto hasta que el usuario los cambie nuevamente.
+
+### Botón del menú robot en modo real
+- En modo `REAL_ROBOT` el texto del botón principal cambia de **"ACEPTAR"** a **"ENVIAR"**.
