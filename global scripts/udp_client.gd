@@ -45,25 +45,23 @@ var _cmd_counter: int        = 0
 var _ack_timer:  float = 0.0
 var _done_timer: float = 0.0
 
-# --- Sockets ---
-var _send_socket:   PacketPeerUDP = null
-var _listen_socket: PacketPeerUDP = null
+# --- Socket (single, bound to listen_port — used for both send and receive) ---
+var _socket: PacketPeerUDP = null
 
 # ============================================================
 func _ready() -> void:
-	_send_socket = PacketPeerUDP.new()
 	_load_config()
 	_start_listening()
 
 func _start_listening() -> void:
-	if _listen_socket:
-		_listen_socket.close()
-	_listen_socket = PacketPeerUDP.new()
-	var err = _listen_socket.bind(listen_port)
+	if _socket:
+		_socket.close()
+	_socket = PacketPeerUDP.new()
+	var err = _socket.bind(listen_port)
 	if err != OK:
-		push_error("[UDPClient] Could not bind listen socket on port %d: %s" % [listen_port, error_string(err)])
+		push_error("[UDPClient] Could not bind socket on port %d: %s" % [listen_port, error_string(err)])
 	else:
-		print("[UDPClient] Listening on port %d" % listen_port)
+		print("[UDPClient] Socket bound to port %d (send + receive)" % listen_port)
 
 func _process(delta: float) -> void:
 	_poll_incoming()
@@ -73,10 +71,10 @@ func _process(delta: float) -> void:
 # Incoming message handling
 # ============================================================
 func _poll_incoming() -> void:
-	if not _listen_socket:
+	if not _socket:
 		return
-	while _listen_socket.get_available_packet_count() > 0:
-		var raw  = _listen_socket.get_packet()
+	while _socket.get_available_packet_count() > 0:
+		var raw  = _socket.get_packet()
 		var msg  = raw.get_string_from_utf8().strip_edges()
 		_handle_incoming(msg)
 
@@ -219,6 +217,15 @@ func send_stop() -> void:
 	emit_signal("queue_changed")
 	print("[UDPClient] STOP sent.")
 
+# Send a direct movement command code (0..4) to the robot controller.
+# Intended for manual controls in real_robot_mode.
+func send_manual_command(command_code: int) -> void:
+	if command_code < 0 or command_code > 4:
+		push_error("[UDPClient] Invalid manual command code: %d (expected 0..4)" % command_code)
+		return
+	_send_raw(str(command_code))
+	print("[UDPClient] Manual command sent: %d" % command_code)
+
 # Restart the listen socket on a new port (call after changing listen_port).
 func restart_listen() -> void:
 	_start_listening()
@@ -250,14 +257,14 @@ func _to_wire(slot_id: String) -> String:
 	return row + ("%02d" % col)
 
 func _send_raw(message: String) -> void:
-	if _send_socket == null:
-		push_error("[UDPClient] Send socket not initialized.")
+	if _socket == null:
+		push_error("[UDPClient] Socket not initialized.")
 		return
-	var err = _send_socket.set_dest_address(target_ip, target_port)
+	var err = _socket.set_dest_address(target_ip, target_port)
 	if err != OK:
 		push_error("[UDPClient] Could not set destination: " + error_string(err))
 		return
-	err = _send_socket.put_packet(message.to_utf8_buffer())
+	err = _socket.put_packet(message.to_utf8_buffer())
 	if err != OK:
 		push_error("[UDPClient] Failed to send packet: " + error_string(err))
 		return

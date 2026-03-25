@@ -15,7 +15,8 @@ var pending_specific_slots: Array = [] # Manual transfers { source_slot_id, dest
 var context_slot: Node = null
 var batch_colors: Dictionary = {}
 
-var log_list: VBoxContainer = null  # Live reference to the log rows container
+var pending_log_list: VBoxContainer = null
+var completed_log_list: VBoxContainer = null
 
 # --- Slot picker state ---
 var picker_panel: Control = null
@@ -51,6 +52,7 @@ func _ready() -> void:
 
 	if GameManager.app_mode == GameManager.AppMode.REAL_ROBOT:
 		accept_button.text = "ENVIAR"
+		UDPClient.queue_changed.connect(_rebuild_log_list)
 
 	_build_grid()
 	_build_log()
@@ -162,6 +164,9 @@ func _on_close_button_pressed() -> void:
 	_close_view()
 
 func _close_view() -> void:
+	if GameManager.app_mode == GameManager.AppMode.REAL_ROBOT:
+		if UDPClient.queue_changed.is_connected(_rebuild_log_list):
+			UDPClient.queue_changed.disconnect(_rebuild_log_list)
 	_close_picker()
 	var tween = create_tween()
 	tween.tween_property(control, "modulate:a", 0.0, 0.2)
@@ -396,32 +401,58 @@ func _build_log() -> void:
 
 	log_vbox.add_child(HSeparator.new())
 
-	var scroll = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	log_vbox.add_child(scroll)
+	var pending_scroll = ScrollContainer.new()
+	pending_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pending_scroll.size_flags_stretch_ratio = 2.0
+	pending_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	log_vbox.add_child(pending_scroll)
 
-	var list = VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 4)
-	scroll.add_child(list)
-	log_list = list
+	var pending_list = VBoxContainer.new()
+	pending_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pending_list.add_theme_constant_override("separation", 4)
+	pending_scroll.add_child(pending_list)
+	pending_log_list = pending_list
+
+	log_vbox.add_child(HSeparator.new())
+
+	var completed_header = Label.new()
+	completed_header.text = "Traslados completados"
+	completed_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	log_vbox.add_child(completed_header)
+
+	log_vbox.add_child(HSeparator.new())
+
+	var completed_scroll = ScrollContainer.new()
+	completed_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	completed_scroll.size_flags_stretch_ratio = 1.0
+	completed_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	log_vbox.add_child(completed_scroll)
+
+	var completed_list = VBoxContainer.new()
+	completed_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	completed_list.add_theme_constant_override("separation", 4)
+	completed_scroll.add_child(completed_list)
+	completed_log_list = completed_list
 
 	_rebuild_log_list()
 
 func _rebuild_log_list() -> void:
-	if not log_list or not is_instance_valid(log_list):
+	if not pending_log_list or not is_instance_valid(pending_log_list):
+		return
+	if not completed_log_list or not is_instance_valid(completed_log_list):
 		return
 
-	for c in log_list.get_children():
+	for c in pending_log_list.get_children():
+		c.queue_free()
+	for c in completed_log_list.get_children():
 		c.queue_free()
 
-	# Collect all rows into an array, then sort before rendering.
-	# Each entry: { plant, name_fallback, source, dest, weeks_left, is_queued, sort_key }
-	# sort_key: 0 = already dispatched (top), 1 = pending (below dispatched), ordered by weeks_left asc
+	# Pending rows include:
+	# 1) UDP-dispatched transfers in GameManager.transfer_log
+	# 2) Local selections not yet sent (pending_slots + pending_specific_slots)
 	var rows: Array = []
 
-	# ---- 1. Already-dispatched (robot en route) — always at the top ----
+	# 1) Dispatched to robot (protocol states)
 	for entry in GameManager.transfer_log:
 		rows.append({
 			"plant": null,
@@ -430,13 +461,46 @@ func _rebuild_log_list() -> void:
 			"dest": entry.get("dest_slot_id", "?"),
 			"weeks_left": -1,
 			"is_queued": false,
+			"udp_status": _compute_udp_status(entry),
 			"sort_key": 0   # dispatched → top group
 		})
 
-	# ---- 2. Pending plants (not yet sent to robot) ----
+	# 2) Local queue (selected by user, not sent yet)
+	var locally_queued_sources: Dictionary = {}
+	for ps in pending_slots:
+		if ps == null or not is_instance_valid(ps):
+			continue
+		var src_auto = GameManager.position_to_slot_id(ps.pot_pos)
+		locally_queued_sources[src_auto] = true
+		rows.append({
+			"plant": ps.get("plant_info") as Plant,
+			"name_fallback": "?",
+			"source": src_auto,
+			"dest": "Automático",
+			"weeks_left": -1,
+			"is_queued": true,
+			"udp_status": "",
+			"sort_key": 1
+		})
+
+	for entry in pending_specific_slots:
+		var slot_node = entry.get("slot_node")
+		var plant_res = slot_node.get("plant_info") as Plant if slot_node != null and is_instance_valid(slot_node) else null
+		locally_queued_sources[entry.get("source_slot_id", "?")] = true
+		rows.append({
+			"plant": plant_res,
+			"name_fallback": "?",
+			"source": entry.get("source_slot_id", "?"),
+			"dest": entry.get("dest_slot_id", "Automático"),
+			"weeks_left": -1,
+			"is_queued": true,
+			"udp_status": "",
+			"sort_key": 1
+		})
+
+	# 3) Scheduled by growth timer (countdown in weeks)
 	var gh = GameManager.gh_left_data
 	var seq_index: int = 0
-
 	if gh and gh.plant_batches:
 		for batch in gh.plant_batches:
 			var start_index: int
@@ -449,7 +513,6 @@ func _rebuild_log_list() -> void:
 			if batch.batch_amount <= 0:
 				continue
 
-			# Look up remaining time from active_batch
 			var weeks_left: int = batch.batch_time
 			for order in GameManager.active_batch:
 				if order.get("batch_resource") == batch:
@@ -468,76 +531,98 @@ func _rebuild_log_list() -> void:
 					if sid != "":
 						slot_id = sid
 
-				# Skip slots already dispatched (they appear in section 1 above)
-				var in_transfer_log = false
-				for entry in GameManager.transfer_log:
-					if entry.get("source_slot_id") == slot_id:
-						in_transfer_log = true
-						break
-				if in_transfer_log:
+				if slot_id == "?":
 					continue
 
-				var is_pending_auto = false
-				for ps in pending_slots:
-					if GameManager.position_to_slot_id(ps.pot_pos) == slot_id:
-						is_pending_auto = true
+				# Exclude already dispatched to robot and locally queued in current UI session
+				var in_transfer_log = false
+				for dispatched in GameManager.transfer_log:
+					if dispatched.get("source_slot_id") == slot_id:
+						in_transfer_log = true
 						break
+				if in_transfer_log or locally_queued_sources.has(slot_id):
+					continue
 
-				var pending_dest = ""
-				for entry in pending_specific_slots:
-					if entry["source_slot_id"] == slot_id:
-						pending_dest = entry["dest_slot_id"]
-						break
-
-				var dest_label = pending_dest if pending_dest != "" else "Automático"
-				var is_q = (pending_dest != "") or is_pending_auto
-
-				# sort_key: dispatched=0, pending=1, not-queued=2
-				# Within same key, sort ascending by weeks_left (less time → higher up)
-				var sk = 1 if is_q else 2
 				rows.append({
 					"plant": batch.plant_info,
 					"name_fallback": "",
 					"source": slot_id,
-					"dest": dest_label,
+					"dest": "Automático",
 					"weeks_left": weeks_left,
-					"is_queued": is_q,
-					"sort_key": sk
+					"is_queued": false,
+					"udp_status": "",
+					"sort_key": 2
 				})
 
 	if rows.is_empty():
 		var empty_label = Label.new()
 		empty_label.text = "Sin traslados pendientes."
 		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		log_list.add_child(empty_label)
-		return
+		pending_log_list.add_child(empty_label)
+	else:
+		# Sort: dispatched first, then local queued, then scheduled by countdown
+		rows.sort_custom(func(a, b):
+			if a["sort_key"] != b["sort_key"]:
+				return a["sort_key"] < b["sort_key"]
+			var wa = a["weeks_left"] if a["weeks_left"] >= 0 else 0
+			var wb = b["weeks_left"] if b["weeks_left"] >= 0 else 0
+			return wa < wb
+		)
+		for row in rows:
+			_add_log_row(pending_log_list, row["plant"], row["name_fallback"],
+					row["source"], row["dest"], row["weeks_left"], row["is_queued"],
+					row.get("udp_status", ""))
 
-	# Sort: primary = sort_key asc, secondary = weeks_left asc (-1 treated as 0 for dispatched)
-	rows.sort_custom(func(a, b):
-		if a["sort_key"] != b["sort_key"]:
-			return a["sort_key"] < b["sort_key"]
-		var wa = a["weeks_left"] if a["weeks_left"] >= 0 else 0
-		var wb = b["weeks_left"] if b["weeks_left"] >= 0 else 0
-		return wa < wb
-	)
-
-	for row in rows:
-		_add_log_row(log_list, row["plant"], row["name_fallback"],
-				row["source"], row["dest"], row["weeks_left"], row["is_queued"])
+	# Completed transfers (latest first)
+	if GameManager.completed_transfer_log.is_empty():
+		var empty_completed = Label.new()
+		empty_completed.text = "Sin traslados completados."
+		empty_completed.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		completed_log_list.add_child(empty_completed)
+	else:
+		for i in range(GameManager.completed_transfer_log.size() - 1, -1, -1):
+			var done_entry = GameManager.completed_transfer_log[i]
+			_add_log_row(completed_log_list, null, done_entry.get("plant_name", "?"),
+					done_entry.get("source_slot_id", "?"),
+					done_entry.get("dest_slot_id", "?"),
+					-1, false, "completed")
 
 # plant: Plant resource (can be null if only name is provided)
 # plant_name_fallback: used when plant is null
-# weeks_left: -1 = "En cola", 0 = "Lista", >0 = "X sem."
-# is_queued: true = show orange "En espera" badge
+# weeks_left: -1 = dispatched, 0 = "Madura", >0 = "X sem."
+# is_queued: true = local pending (not yet sent to UDP)
+# udp_status: "" | "en_cola" | "waiting_ack" | "waiting_done" | "error:<reason>"
 func _add_log_row(container: VBoxContainer, plant: Plant, plant_name_fallback: String,
-					source_slot: String, dest_slot: String, weeks_left: int, is_queued: bool) -> void:
+					source_slot: String, dest_slot: String, weeks_left: int, is_queued: bool,
+					udp_status: String = "") -> void:
 	const FONT_SIZE = 10
+
+	var bg_color: Color
+	var border_color: Color
+	if udp_status == "waiting_ack":
+		bg_color     = Color(0.20, 0.19, 0.07, 0.9)
+		border_color = Color(1.0, 0.90, 0.20, 0.9)
+	elif udp_status == "waiting_done":
+		bg_color     = Color(0.07, 0.20, 0.22, 0.9)
+		border_color = Color(0.20, 0.90, 1.0, 0.9)
+	elif udp_status == "completed":
+		bg_color     = Color(0.08, 0.25, 0.12, 0.9)
+		border_color = Color(0.35, 1.0, 0.55, 0.9)
+	elif udp_status.begins_with("error:"):
+		bg_color     = Color(0.28, 0.10, 0.10, 0.9)
+		border_color = Color(1.0, 0.30, 0.30, 0.9)
+	elif is_queued:
+		bg_color     = Color(0.22, 0.18, 0.10, 0.9)
+		border_color = Color(1.0, 0.65, 0.10, 0.9)
+	else:
+		bg_color     = Color(0.15, 0.15, 0.15, 0.85)
+		border_color = Color(0.30, 0.30, 0.30, 1.0)
 
 	var row = PanelContainer.new()
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.22, 0.18, 0.10, 0.9) if is_queued else Color(0.15, 0.15, 0.15, 0.85)
+	style.bg_color = bg_color
 	style.set_border_width_all(1)
-	style.border_color = Color(1.0, 0.65, 0.1, 0.9) if is_queued else Color(0.3, 0.3, 0.3, 1.0)
+	style.border_color = border_color
 	style.set_corner_radius_all(3)
 	row.add_theme_stylebox_override("panel", style)
 	container.add_child(row)
@@ -569,21 +654,58 @@ func _add_log_row(container: VBoxContainer, plant: Plant, plant_name_fallback: S
 	route_lbl.add_theme_font_size_override("font_size", FONT_SIZE)
 	hbox.add_child(route_lbl)
 
-	# Time
+	# Time / UDP status
 	var time_lbl = Label.new()
-	time_lbl.custom_minimum_size = Vector2(44, 0)
+	time_lbl.custom_minimum_size = Vector2(58, 0)
 	time_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	time_lbl.add_theme_font_size_override("font_size", FONT_SIZE)
-	if weeks_left < 0:
+	time_lbl.clip_text = true
+	if udp_status == "waiting_ack":
+		time_lbl.text = "Esp. ACK"
+		time_lbl.modulate = Color(1.0, 0.90, 0.20)
+	elif udp_status == "waiting_done":
+		time_lbl.text = "Esp. DONE"
+		time_lbl.modulate = Color(0.20, 0.90, 1.0)
+	elif udp_status == "completed":
+		time_lbl.text = "Completado"
+		time_lbl.modulate = Color(0.45, 1.0, 0.60)
+	elif udp_status == "en_cola":
+		time_lbl.text = "En cola"
+		time_lbl.modulate = Color(0.70, 0.70, 0.70)
+	elif udp_status.begins_with("error:"):
+		var reason = udp_status.substr(6)
+		time_lbl.text = "✗ " + reason
+		time_lbl.tooltip_text = "Error: " + reason
+		time_lbl.modulate = Color(1.0, 0.35, 0.35)
+	elif weeks_left < 0:
 		time_lbl.text = "Despachado"
 		time_lbl.modulate = Color(0.6, 0.9, 1.0)
 	elif is_queued:
-		time_lbl.text = "Pendiente"
+		time_lbl.text = "En espera"
 		time_lbl.modulate = Color(1.0, 0.65, 0.2)
 	elif weeks_left == 0:
-		time_lbl.text = "Madura ✓"
+		time_lbl.text = "Lista"
 		time_lbl.modulate = Color(0.4, 1.0, 0.5)
 	else:
 		time_lbl.text = str(weeks_left) + " sem."
 		time_lbl.modulate = Color(1.0, 0.9, 0.5)
 	hbox.add_child(time_lbl)
+
+# ============================================================
+# UDP status helper
+# ============================================================
+
+# Returns a status string for a transfer_log entry based on UDPClient state.
+# Possible values: "en_cola" | "waiting_ack" | "waiting_done" | "error:<reason>" | ""
+func _compute_udp_status(entry: Dictionary) -> String:
+	if GameManager.app_mode != GameManager.AppMode.REAL_ROBOT:
+		return ""
+	if entry.get("status", "queued") == "error":
+		return "error:" + entry.get("error_reason", "unknown")
+	var cmd_id = entry.get("cmd_id", -1)
+	var cur_id = UDPClient.current_task.get("id", -1)
+	if cmd_id == cur_id and cur_id != -1:
+		match UDPClient.state:
+			UDPClient.State.WAITING_ACK:  return "waiting_ack"
+			UDPClient.State.WAITING_DONE: return "waiting_done"
+	return "en_cola"
