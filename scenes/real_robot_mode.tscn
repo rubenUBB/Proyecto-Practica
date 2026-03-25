@@ -90,6 +90,52 @@ custom_minimum_size = Vector2(0, 40)
 theme_override_font_sizes/font_size = 13
 text = "Menú Robot"
 
+[node name="HSepLeftManual" type="HSeparator" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+
+[node name="ManualLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+modulate = Color(0.6, 0.85, 1.0, 1)
+text = "MOVIMIENTO MANUAL"
+
+[node name="ManualGrid" type="GridContainer" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="MoveForwardButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_override_font_sizes/font_size = 12
+text = "Adelante"
+
+[node name="MoveBackButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_override_font_sizes/font_size = 12
+text = "Atrás"
+
+[node name="TurnLeftButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_override_font_sizes/font_size = 12
+text = "Izquierda"
+
+[node name="TurnRightButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_override_font_sizes/font_size = 12
+text = "Derecha"
+
+[node name="ManualStopButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1, 0.65, 0.25, 1)
+text = "Detener"
+
 [node name="Spacer" type="Control" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -222,5 +268,10 @@ text = "⬛ PARADA DE EMERGENCIA"
 [connection signal="pressed" from="Control/MarginContainer/MainPanel/Header/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/InventoryButton" to="." method="_on_inventory_button_pressed"]
 [connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/RobotMenuButton" to="." method="_on_robot_menu_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid/MoveForwardButton" to="." method="_on_move_forward_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid/MoveBackButton" to="." method="_on_move_back_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid/TurnLeftButton" to="." method="_on_turn_left_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid/TurnRightButton" to="." method="_on_turn_right_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid/ManualStopButton" to="." method="_on_manual_stop_button_pressed"]
 [connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/RightPanel/ApplyButton" to="." method="_on_apply_button_pressed"]
 [connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/RightPanel/StopButton" to="." method="_on_stop_button_pressed"]

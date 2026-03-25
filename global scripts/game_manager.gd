@@ -21,6 +21,7 @@ func switch_mode(new_mode: AppMode) -> void:
 	active_batch.clear()
 	batch_harvest_offsets.clear()
 	transfer_log.clear()
+	completed_transfer_log.clear()
 	min_required_columns.clear()
 	greenhouse_positions.clear()
 	if app_mode == AppMode.SIMULATION:
@@ -53,6 +54,7 @@ var min_required_columns: Dictionary = {}
 # removed by remove_plant_from_batch when the plant is physically picked up).
 # Each entry: { plant_name, plant_icon, source_slot_id, dest_slot_id, batch_ref }
 var transfer_log: Array[Dictionary] = []
+var completed_transfer_log: Array[Dictionary] = []
 
 # Path to the greenhouse resource currently being viewed
 var current_greenhouse_path: String = ""
@@ -273,27 +275,16 @@ func process_harvest_queue():
 	if result.has("position"):
 		var pos = result["position"]
 		var origin_loc = result["origin_loc"]
-		
-		# Create a temporary 'active_batch' like dict for the existing function
-		# We use the resource directly now
-		var dummy_order = {
-			"batch_resource": batch_res,
-			"amount": 1, # Not really used since we pass manual vector
-			"plant_res": batch_res.plant_info,
-			"origin_loc": origin_loc
-		}
-		
-		# Determine destination
+
+		# Use the same path as manual "auto destination" transfers
+		# so mature plants behave exactly like a transfer with no specific slot.
+		var source_slot_id = position_to_slot_id(pos)
+		if source_slot_id == "":
+			print("[GameManager] WARNING: Could not resolve slot ID for matured plant at position ", pos)
+			return
+
 		var destination = get_opposite_greenhouse(origin_loc)
-		
-		# Dispatch
-		queue_plant_collection(
-			pos,
-			origin_loc,
-			destination,
-			null,
-			dummy_order
-		)
+		queue_plant_transfer(origin_loc, source_slot_id, destination, "")
 	else:
 		print("[GameManager] WARNING: Could not calculate position for batch ", batch_res.plant_info.plant_name, " - maybe empty?")
 
@@ -413,11 +404,52 @@ func _unhandled_input(event: InputEvent) -> void:
 # UDPClient signal handlers (real robot mode)
 # ============================================================
 func _on_robot_task_done(cmd_id: int) -> void:
-	# Remove the completed task from transfer_log
+	# Apply transfer in data model and move it to completed log.
 	for i in range(transfer_log.size() - 1, -1, -1):
 		if transfer_log[i].get("cmd_id") == cmd_id:
+			var entry = transfer_log[i]
+			_apply_real_transfer_done(entry)
+			completed_transfer_log.append({
+				"cmd_id": cmd_id,
+				"plant_name": entry.get("plant_name", "?"),
+				"plant_icon": entry.get("plant_icon", null),
+				"source_slot_id": entry.get("source_slot_id", "?"),
+				"dest_slot_id": entry.get("dest_slot_id", "?"),
+				"status": "done"
+			})
+			if completed_transfer_log.size() > 100:
+				completed_transfer_log.remove_at(0)
 			transfer_log.remove_at(i)
 			break
+
+func _apply_real_transfer_done(entry: Dictionary) -> void:
+	var source_batch := entry.get("batch_ref") as PlantBatch
+	if source_batch == null or source_batch.plant_info == null:
+		push_warning("[GameManager] DONE without valid source batch for cmd %s" % str(entry.get("cmd_id", "?")))
+		return
+
+	# 1) Remove from source batch and runtime counters
+	if source_batch.batch_amount > 0:
+		source_batch.batch_amount -= 1
+	if not batch_harvest_offsets.has(source_batch):
+		batch_harvest_offsets[source_batch] = 0
+	batch_harvest_offsets[source_batch] += 1
+	for order in active_batch:
+		if order.get("batch_resource") == source_batch:
+			order["amount"] = max(order.get("amount", 1) - 1, 0)
+			break
+
+	# 2) Add to destination greenhouse at resolved destination slot
+	var dest_gh = entry.get("dest_gh", Greenhouse.GhLocation.Right)
+	var dest_slot_id = entry.get("dest_slot_id", "")
+	var dest_slot_index = slot_id_to_index(dest_slot_id) if dest_slot_id != "" else -1
+	add_plant_to_greenhouse(dest_gh, source_batch.plant_info, dest_slot_index)
+
+	# 3) Persist resources after confirmed transfer
+	if gh_left_data and gh_left_data.resource_path != "":
+		ResourceSaver.save(gh_left_data, gh_left_data.resource_path)
+	if gh_right_data and gh_right_data.resource_path != "":
+		ResourceSaver.save(gh_right_data, gh_right_data.resource_path)
 
 func _on_robot_task_error(cmd_id: int, reason: String) -> void:
 	# Mark the task as failed so the UI can show it
@@ -867,13 +899,16 @@ func queue_plant_transfer(
 
 	# In real robot mode, enqueue the UDP command and skip the simulation.
 	if app_mode == AppMode.REAL_ROBOT:
-		var effective_dest = dest_slot_id if dest_slot_id != "" else get_next_free_slot_id(gh_right_data)
+		var dest_data = gh_left_data if dest_gh == Greenhouse.GhLocation.Left else gh_right_data
+		var effective_dest = dest_slot_id if dest_slot_id != "" else get_next_free_slot_id(dest_data)
 		var cmd_id = UDPClient.enqueue_transfer(source_slot_id, effective_dest)
 		transfer_log.append({
 			"plant_name":    target_batch.plant_info.plant_name,
 			"plant_icon":    target_batch.plant_info.plant_icon,
 			"source_slot_id": source_slot_id,
 			"dest_slot_id":   effective_dest,
+			"origin_gh":      origin_gh,
+			"dest_gh":        dest_gh,
 			"batch_ref":      target_batch,
 			"cmd_id":         cmd_id,
 			"status":         "queued"

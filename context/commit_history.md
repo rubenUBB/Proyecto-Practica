@@ -293,3 +293,87 @@ Protocolo UDP completo con máquina de estados, cola de tareas y UI de estado
 - **En cola** (QueueValue): número de tareas pendientes.
 - **Botón PARADA DE EMERGENCIA**: llama `UDPClient.send_stop()` e informa al usuario.
 - `_update_status_label()` ahora muestra IP, puerto de envío y puerto de escucha.
+
+## Commit N°29
+Rediseño de arquitectura UDP, unificación de flujos de transferencia y controles manuales del robot
+
+### Arquitectura UDP — Socket único bidireccional
+- **Refactorización crítica**: reemplazo de dual-socket (`_send_socket` + `_listen_socket` con puertos efímeros) por socket único (`_socket`) vinculado a `listen_port`.
+- **Motivo**: En UDP, el robot responde al puerto de origen del paquete recibido. Con puerto efímero en `_send_socket`, las respuestas llegaban a ese puerto, no a `listen_port`, causando pérdida de mensajes.
+- **Solución**: Socket único escucha en `listen_port` (ej: 5006) y envía desde ese mismo puerto → robot responde al correcto, ambas direcciones funcionan.
+- **Impacto en `UDPClient`**:
+  - Variable `_socket` única (PacketPeerUDP) en lugar de dos sockets separados.
+  - `_initialize_listen()`: vincula socket a `listen_port` una sola vez.
+  - `_send_raw()`: envía a través del socket vinculado.
+  - `_receive_loop()`: recibe en el mismo socket vinculado.
+
+### Unificación de flujos de transferencia de plantas
+- **Problema anterior**: plantas maduras iban directamente a `queue_plant_collection` sin pasar por `queue_plant_transfer`, omitiendo el despacho UDP en modo `REAL_ROBOT`.
+- **Solución**: Nueva API unificada `queue_plant_transfer(origin_gh, source_slot_id, dest_gh, dest_slot_id)` como punto de entrada único.
+- **`process_harvest_queue()`** en `game_manager.gd`: redirige plantas maduras a través de `queue_plant_transfer(..., "")` → destino se resuelve automáticamente.
+- **`queue_plant_collection()`**: ahora es un wrapper interno que llama a `queue_plant_transfer` con parámetros de greenhouse.
+- **Impacto**: todos los traslados (maduro, manual automático, manual específico) ahora garantizan:
+  - Registro en `transfer_log` con `origin_gh`, `dest_gh`, `cmd_id`.
+  - Envío UDP correcto en modo `REAL_ROBOT`.
+  - Almacenamiento persistente de batch y destino para reconciliación post-DONE.
+
+### Handler DONE con mutación de datos real
+- **Problema anterior**: DONE solo eliminaba el traslado del UI (transfer_log), sin mover físicamente la planta entre invernaderos.
+- **Nueva función**: `_apply_real_transfer_done(entry: Dictionary)` en `game_manager.gd`:
+  1. Decrem enta cantidad de la planta en batch origen.
+  2. Incrementa `batch_harvest_offsets[origin_gh_index]` para evitar duplicados visuales.
+  3. Llama `add_plant_to_greenhouse(dest_gh, plant_res, dest_slot_index)` para instanciar planta en destino.
+  4. Persiste ambos recursos (gh_left/right) vía `ResourceSaver`.
+  5. Emite señales de actualización UI.
+- **En `_on_robot_task_done(cmd_id)`**: busca entrada en `transfer_log` y ejecuta `_apply_real_transfer_done()` antes de registrar completed.
+- **Resultado**: DONE ahora sincroniza estado de datos con estado visual — plantas se trasladan realmente entre invernaderos.
+
+### Logs separados de pendiente y completado
+- **Nueva estructura en `game_manager.gd`**: `completed_transfer_log: Array[Dictionary]` (últimas 100 entradas, rotadas).
+- **Rediseño de `robot_menu.tscn`**:
+  - Contenedor superior: "Traslados Pendientes" (2:1 stretch) — muestra en 3 secciones ordenadas:
+    1. **Despachados**: traslados en `transfer_log` (ya enviados al robot, color azul).
+    2. **Locales**: selecciones pendientes de usuario en grid de casillas (pendiente_slots + pendiente_specific_slots, naranja).
+    3. **Programados**: plantas listas por tiempo (`active_batch` con status READY, amarillo).
+  - Contenedor inferior: "Traslados Completados" (1:1 stretch) — lista `completed_transfer_log` con estilo verde.
+  - Separador visual entre ambas secciones.
+- **`robot_menu.gd` actualizado**:
+  - `_rebuild_log_list()`: construye ambas listas desde 3 fuentes de datos.
+  - Ordenamiento: sort_key (0=despachado, 1=local, 2=programado), luego por `weeks_left` ascendente.
+  - Evita duplicados ocultando locales si ya están en despachados, y ocultando programados si ya están en locales.
+  - `_compute_udp_status(entry)` ahora genera estado más específico: "en_cola", "esperando_ack", "esperando_done", "error:motivo", "completado".
+
+### Controles manuales del robot (códigos 0-4)
+- **Nueva función en `udp_client.gd`**: `send_manual_command(command_code: int)`.
+  - Valida rango 0-4, envía como string simple ("0", "1", ..., "4").
+  - No usa máquina de estados ni cola — envía directo sin esperar respuesta (fire-and-forget).
+- **Wire format** para controles manuales:
+  - `"1"`: Adelante (forward)
+  - `"2"`: Atrás (backward)
+  - `"3"`: Derecha (turn right)
+  - `"4"`: Izquierda (turn left)
+  - `"0"`: Detener (stop/emergency — recomendado para pruebas de movimiento)
+- **UI en `real_robot_mode.tscn`**:
+  - Nueva sección **ManualGrid** (GridContainer, 2 columnas) bajo panel izquierdo con 5 botones:
+    - `MoveForwardButton`: código 1, etiqueta "Adelante"
+    - `MoveBackButton`: código 2, etiqueta "Atrás"
+    - `TurnLeftButton`: código 4, etiqueta "Izquierda"
+    - `TurnRightButton`: código 3, etiqueta "Derecha"
+    - `ManualStopButton`: código 0, etiqueta "Detener" (texto naranja para destacar)
+  - Todos los botones conectados a handlers respectivos en `real_robot_mode.gd`.
+- **`real_robot_mode.gd` actualizado**:
+  - Nuevos handlers: `_on_move_forward_button_pressed()`, `_on_move_back_button_pressed()`, `_on_turn_left_button_pressed()`, `_on_turn_right_button_pressed()`, `_on_manual_stop_button_pressed()`.
+  - Helper `_send_manual_motion(code: int, label: String)`: encapsula llamada a `send_manual_command()` y actualiza etiqueta de estado visual.
+
+### Archivos modificados
+- `global scripts/udp_client.gd`: socket único bidireccional, `send_manual_command(0-4)`.
+- `global scripts/game_manager.gd`: `completed_transfer_log`, `_apply_real_transfer_done()`, unificación flujos en `queue_plant_transfer`, `process_harvest_queue`.
+- `scenes/robot_menu.gd`: capas pendiente/completado, 3-secciones ordenadas, evita duplicados.
+- `scenes/robot_menu.tscn`: dos ScrollContainers (pending 2:1, completed 1:1) con headers separados.
+- `scenes/real_robot_mode.gd`: 5 handlers manuales, `_send_manual_motion()`, `_update_comms_status()`.
+- `scenes/real_robot_mode.tscn`: sección ManualGrid con 5 botones (Adelante, Atrás, Izquierda, Derecha, Detener).
+
+### Validación
+- ✅ No errores de sintaxis GDScript en archivos modificados.
+- ✅ All signal connections en .tscn files válidas.
+- ✅ Códigos manuales 0-4 validan rango y envían correctamente.
