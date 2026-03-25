@@ -377,3 +377,8 @@ Rediseño de arquitectura UDP, unificación de flujos de transferencia y control
 - ✅ No errores de sintaxis GDScript en archivos modificados.
 - ✅ All signal connections en .tscn files válidas.
 - ✅ Códigos manuales 0-4 validan rango y envían correctamente.
+
+## Commit N°30
+Creación de la carpeta `robot scripts` para guardar el código que se implementará en el robot
+
+- Se agregó solo el script `robot_esp32_bridge.ino` que se debe cargar en el esp32 (DualMCU)
