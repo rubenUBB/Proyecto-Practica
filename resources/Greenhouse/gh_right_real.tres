@@ -1,14 +1,45 @@
-[gd_resource type="Resource" script_class="Greenhouse" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="Greenhouse" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://resources/PlantBatch/PlantBatch.gd" id="1_7xwm5"]
 [ext_resource type="Script" path="res://resources/Greenhouse/Greenhouse.gd" id="1_ghrr"]
-[ext_resource type="Resource" path="res://resources/Plant/carrot.tres" id="2_rjhxp"]
+[ext_resource type="Resource" path="res://resources/Plant/carrot.tres" id="3_rhiuu"]
+[ext_resource type="Resource" path="res://resources/Plant/tomato.tres" id="3_u2rd7"]
 
-[sub_resource type="Resource" id="Resource_rjhxp"]
+[sub_resource type="Resource" id="Resource_u2rd7"]
 script = ExtResource("1_7xwm5")
-plant_info = ExtResource("2_rjhxp")
+plant_info = ExtResource("3_u2rd7")
+batch_amount = 1
+
+[sub_resource type="Resource" id="Resource_rhiuu"]
+script = ExtResource("1_7xwm5")
+plant_info = ExtResource("3_rhiuu")
+batch_amount = 1
+
+[sub_resource type="Resource" id="Resource_rn6it"]
+script = ExtResource("1_7xwm5")
+plant_info = ExtResource("3_rhiuu")
+batch_amount = 1
+
+[sub_resource type="Resource" id="Resource_p5pct"]
+script = ExtResource("1_7xwm5")
+plant_info = ExtResource("3_rhiuu")
+batch_amount = 1
+
+[sub_resource type="Resource" id="Resource_kjdoi"]
+script = ExtResource("1_7xwm5")
+plant_info = ExtResource("3_rhiuu")
+batch_amount = 1
+
+[sub_resource type="Resource" id="Resource_esjlh"]
+script = ExtResource("1_7xwm5")
+plant_info = ExtResource("3_rhiuu")
+batch_amount = 1
+
+[sub_resource type="Resource" id="Resource_v6ir6"]
+script = ExtResource("1_7xwm5")
+plant_info = ExtResource("3_rhiuu")
 batch_amount = 1
 
 [resource]
 script = ExtResource("1_ghrr")
-plant_batches = Array[ExtResource("1_7xwm5")]([SubResource("Resource_rjhxp")])
+plant_batches = Array[ExtResource("1_7xwm5")]([SubResource("Resource_u2rd7"), SubResource("Resource_rhiuu"), SubResource("Resource_rn6it"), SubResource("Resource_p5pct"), SubResource("Resource_kjdoi"), SubResource("Resource_esjlh"), SubResource("Resource_v6ir6")])

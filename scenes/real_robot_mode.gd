@@ -47,6 +47,26 @@ func _on_stop_button_pressed() -> void:
 	connection_status.text     = "PARADA enviada al robot."
 	connection_status.modulate = Color(1.0, 0.6, 0.1)
 
+func _send_manual_motion(code: int, label: String) -> void:
+	UDPClient.send_manual_command(code)
+	connection_status.text = "Comando manual enviado: %s (%d)" % [label, code]
+	connection_status.modulate = Color(0.6, 0.85, 1.0)
+
+func _on_move_forward_button_pressed() -> void:
+	_send_manual_motion(1, "adelante")
+
+func _on_move_back_button_pressed() -> void:
+	_send_manual_motion(2, "atras")
+
+func _on_turn_right_button_pressed() -> void:
+	_send_manual_motion(3, "giro derecha")
+
+func _on_turn_left_button_pressed() -> void:
+	_send_manual_motion(4, "giro izquierda")
+
+func _on_manual_stop_button_pressed() -> void:
+	_send_manual_motion(0, "detener")
+
 func _update_status_label() -> void:
 	connection_status.text     = "Destino: %s:%d  |  Escucha: %d" % [
 		UDPClient.target_ip, UDPClient.target_port, UDPClient.listen_port]
