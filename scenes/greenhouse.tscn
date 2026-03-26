@@ -3,13 +3,15 @@
 [ext_resource type="Texture2D" uid="uid://c3du60o07wfcl" path="res://assets/buildings/buildings.png" id="1_fc18y"]
 [ext_resource type="Script" uid="uid://du0uwsv4aemdi" path="res://scenes/greenhouse.gd" id="1_vep7u"]
 [ext_resource type="Texture2D" uid="uid://0gnsxl04p6ux" path="res://assets/things/flowerpot.png" id="2_a8eqe"]
-[ext_resource type="PackedScene" uid="uid://wy2kwu50lab5" path="res://scenes/flowerpot.tscn" id="2_udmw7"]
 [ext_resource type="Texture2D" uid="uid://bo46nd8rdm4e2" path="res://assets/things/crops.png" id="3_xva60"]
 [ext_resource type="Texture2D" uid="uid://bxnwcn82igx0o" path="res://assets/things/arrow.png" id="4_a8eqe"]
 [ext_resource type="Script" uid="uid://dqqlsm8xufjto" path="res://scenes/camera.gd" id="4_xva60"]
 [ext_resource type="Texture2D" uid="uid://c74y8r8a8n2br" path="res://assets/things/disable.png" id="6_xhf4x"]
 [ext_resource type="Texture2D" uid="uid://dswm7khsq0swg" path="res://assets/things/back_button.png" id="7_5q2dv"]
 [ext_resource type="PackedScene" uid="uid://c61gmsuc3vhvq" path="res://scenes/robot.tscn" id="10_aajb2"]
+
+[sub_resource type="Resource" id="Resource_udmw7"]
+metadata/__load_path__ = "res://scenes/flowerpot.tscn"
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xhf4x"]
 texture = ExtResource("1_fc18y")
@@ -43,7 +45,7 @@ size = Vector2(35, 18)
 
 [node name="greenhouse" type="Node2D" node_paths=PackedStringArray("floor_layer", "wall_layer")]
 script = ExtResource("1_vep7u")
-pot_scene = ExtResource("2_udmw7")
+pot_scene = SubResource("Resource_udmw7")
 floor_layer = NodePath("tile layers/floor layer")
 wall_layer = NodePath("tile layers/wall layer")
 

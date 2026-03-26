@@ -382,3 +382,9 @@ Rediseño de arquitectura UDP, unificación de flujos de transferencia y control
 Creación de la carpeta `robot scripts` para guardar el código que se implementará en el robot
 
 - Se agregó solo el script `robot_esp32_bridge.ino` que se debe cargar en el esp32 (DualMCU)
+
+## Commit N°31
+Adición del script de control para la placa Arduino
+
+- Se agregó el script `robot_arduino.ino` a la carpeta `robot scripts`.
+- Este script implementa la lógica de movimiento, control de motores mediante interrupciones y la comunicación Serial con el ESP32.
