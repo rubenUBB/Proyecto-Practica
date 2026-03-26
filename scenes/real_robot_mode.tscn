@@ -1,0 +1,277 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/real_robot_mode.gd" id="1_rrm"]
+
+[node name="RealRobotMode" type="CanvasLayer"]
+script = ExtResource("1_rrm")
+
+[node name="BG" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0886, 0.0886, 0.0886, 1)
+mouse_filter = 2
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 12
+
+[node name="MainPanel" type="VBoxContainer" parent="Control/MarginContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Control/MarginContainer/MainPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="Control/MarginContainer/MainPanel/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Modo Robot Real"
+
+[node name="BackButton" type="Button" parent="Control/MarginContainer/MainPanel/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "← Menú Principal"
+
+[node name="HSep" type="HSeparator" parent="Control/MarginContainer/MainPanel"]
+layout_mode = 2
+
+[node name="Content" type="HBoxContainer" parent="Control/MarginContainer/MainPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="LeftPanel" type="VBoxContainer" parent="Control/MarginContainer/MainPanel/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 0)
+theme_override_constants/separation = 8
+
+[node name="ControlLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+modulate = Color(0.6, 0.85, 1.0, 1)
+text = "PANEL DE CONTROL"
+
+[node name="HSepLeft" type="HSeparator" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+
+[node name="InventoryButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+theme_override_font_sizes/font_size = 13
+text = "Gestión Invernaderos"
+
+[node name="RobotMenuButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+theme_override_font_sizes/font_size = 13
+text = "Menú Robot"
+
+[node name="HSepLeftManual" type="HSeparator" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+
+[node name="ManualLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+modulate = Color(0.6, 0.85, 1.0, 1)
+text = "MOVIMIENTO MANUAL"
+
+[node name="ManualGrid" type="GridContainer" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="MoveForwardButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_override_font_sizes/font_size = 12
+text = "Adelante"
+
+[node name="MoveBackButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_override_font_sizes/font_size = 12
+text = "Atrás"
+
+[node name="TurnLeftButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_override_font_sizes/font_size = 12
+text = "Izquierda"
+
+[node name="TurnRightButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_override_font_sizes/font_size = 12
+text = "Derecha"
+
+[node name="ManualStopButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1, 0.65, 0.25, 1)
+text = "Detener"
+
+[node name="Spacer" type="Control" parent="Control/MarginContainer/MainPanel/Content/LeftPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VSep" type="VSeparator" parent="Control/MarginContainer/MainPanel/Content"]
+layout_mode = 2
+
+[node name="RightPanel" type="VBoxContainer" parent="Control/MarginContainer/MainPanel/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="UDPLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+modulate = Color(0.6, 0.85, 1.0, 1)
+text = "CONEXIÓN UDP"
+
+[node name="HSepRight" type="HSeparator" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+
+[node name="IPRow" type="HBoxContainer" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="IPLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/IPRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(40, 0)
+theme_override_font_sizes/font_size = 12
+text = "IP:"
+
+[node name="IPInput" type="LineEdit" parent="Control/MarginContainer/MainPanel/Content/RightPanel/IPRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+placeholder_text = "192.168.1.100"
+
+[node name="PortRow" type="HBoxContainer" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PortLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/PortRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(40, 0)
+theme_override_font_sizes/font_size = 12
+text = "Puerto:"
+
+[node name="PortInput" type="LineEdit" parent="Control/MarginContainer/MainPanel/Content/RightPanel/PortRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+placeholder_text = "5005"
+
+[node name="ApplyButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+theme_override_font_sizes/font_size = 12
+text = "Aplicar"
+
+[node name="ListenPortRow" type="HBoxContainer" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ListenPortLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/ListenPortRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(90, 0)
+theme_override_font_sizes/font_size = 12
+text = "Puerto escucha:"
+
+[node name="ListenPortInput" type="LineEdit" parent="Control/MarginContainer/MainPanel/Content/RightPanel/ListenPortRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+placeholder_text = "5006"
+
+[node name="HSepStatus" type="HSeparator" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+
+[node name="StateRow" type="HBoxContainer" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StateLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/StateRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Estado:"
+
+[node name="StateValue" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/StateRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "IDLE"
+
+[node name="QueueRow" type="HBoxContainer" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="QueueLabel" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/QueueRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "En cola:"
+
+[node name="QueueValue" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel/QueueRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "0"
+
+[node name="ConnectionStatus" type="Label" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = ""
+
+[node name="Spacer" type="Control" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="StopButton" type="Button" parent="Control/MarginContainer/MainPanel/Content/RightPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
+text = "⬛ PARADA DE EMERGENCIA"
+
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Header/BackButton" to="." method="_on_back_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/InventoryButton" to="." method="_on_inventory_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/RobotMenuButton" to="." method="_on_robot_menu_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid/MoveForwardButton" to="." method="_on_move_forward_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid/MoveBackButton" to="." method="_on_move_back_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid/TurnLeftButton" to="." method="_on_turn_left_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid/TurnRightButton" to="." method="_on_turn_right_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/LeftPanel/ManualGrid/ManualStopButton" to="." method="_on_manual_stop_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/RightPanel/ApplyButton" to="." method="_on_apply_button_pressed"]
+[connection signal="pressed" from="Control/MarginContainer/MainPanel/Content/RightPanel/StopButton" to="." method="_on_stop_button_pressed"]
